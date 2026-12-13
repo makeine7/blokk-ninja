@@ -1,5 +1,5 @@
 <!doctype html><html lang="nb"><head>
-<script>window.BN_WEBV=81;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
+<script>window.BN_WEBV=82;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
    Denne lille broen lager window.speechSynthesis og SpeechSynthesisUtterance
    oppå appens Java-bro (AndroidTTS), så spillets «les høyt» virker som i Chrome. */
 (function () {
@@ -3012,7 +3012,7 @@ function checkAch() {
 const EASE = { lin: (t) => t, out: (t) => 1 - (1 - t) * (1 - t), in: (t) => t * t, io: (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)), back: (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2) };
 class Scene {
   constructor(cv, o = {}) {
-    this.cv = cv; this.ctx = cv.getContext('2d'); this.o = o; this.parts = []; this.fx = []; this.tw = []; this.t = 0; this.sh = 0; this.shm = 0; this.freeze = 0; this.flashA = 0; this.flashC = '#fff'; this.run = true;
+    this.cv = cv; this.ctx = cv.getContext('2d', o.opaque ? { alpha: false } : undefined) /* v82: tett lerret (Min verden) */; this.o = o; this.parts = []; this.fx = []; this.tw = []; this.t = 0; this.sh = 0; this.shm = 0; this.freeze = 0; this.flashA = 0; this.flashC = '#fff'; this.run = true;
     this.W = 200; this.H = 120;
     this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(cv.parentElement);
     this.last = performance.now(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
@@ -4675,7 +4675,7 @@ function screenBase() {
   { let g = 0; while (wRectHit(p.x, p.y, p.w, p.h) && g++ < 6) p.y -= 1; }
   WS.zone = zoneOf(); if (!inZone(Math.floor((heroMid(p)) / TS), Math.floor((heroAt(p, 8)) / TS))) { p.x = WD.spawn[0]; p.y = WD.spawn[1]; }
   WS.slots = wSlots(); if (WS.sel >= WS.slots.length) WS.sel = 0;
-  const sc = SCENE = new Scene($('#cv'), { pxTile: wPxTile(), hires: true, maxS: WMAXS, pxBudget: Math.min(innerWidth, innerHeight) >= 600 ? 1.7e6 : 0.9e6 });
+  const sc = SCENE = new Scene($('#cv'), { pxTile: wPxTile(), hires: true, opaque: true, maxS: WMAXS, pxBudget: Math.min(innerWidth, innerHeight) >= 600 ? 1.7e6 : 0.9e6 });
   sc.onUpdate = wUpdate; sc.onDraw = wDraw; sc.onDrawTop = wDrawTop;
   wComputePower(true); renderHotbar(); renderLayer(); bindWorld(touch);
   if (!st.seen.worldHelp) setTimeout(() => worldHelp(touch), 500);
@@ -13411,9 +13411,67 @@ function bgPrepStep() { for (const [b, P] of BGPEND) { if (!P.ready || BGC.has(b
    blir da riktig av seg selv (tiden siden forrige bilde som ble tegnet). */
 { const _lp90 = Scene.prototype.loop; Scene.prototype.loop = function (now) {
     const F = this.__fp || (this.__fp = { last: 0, iv: 0, n: 0 }); if (F.last) { const d = now - F.last; if (d > 3 && d < 40) F.iv = F.iv ? F.iv * 0.85 + d * 0.15 : d; } F.last = now;
-    const N = F.iv && F.iv < 12.5 ? Math.max(1, Math.round(16.67 / F.iv)) : 1; this.fpsDiv = N;
+    let N = F.iv && F.iv < 12.5 ? Math.max(1, Math.round(16.67 / F.iv)) : 1;
+    /* v82: nivå 2 i p91 = jevne 30 bilder i sekundet i Min verden */
+    if (typeof Q91 !== 'undefined' && Q91.div && this === SCENE && this.o && this.o.hires) N = Math.max(N, Math.round(33.3 / Math.max(Math.min(Q91.dmin, 16.7), 4)));
+    this.fpsDiv = N;
     if (N > 1 && this.run && (++F.n % N) !== 0) { requestAnimationFrame(this.loop); return; }
     return _lp90.call(this, now); }; }
+/* =========================================================
+   v82: OPPLØSNINGEN TILPASSER SEG NETTBRETTET – OG HUSKES
+   Galaxy Tab A8 (Mali-G52 MP2, 1920 × 1200): Min verden tegnes i 1872 × 1077 punkter, og hvert bilde
+   tegner 3–6 ganger så mange punkter som skjermen har (himmel, fjell-lag, blokker, lys). Det er for
+   mye for et svakt skjermkort. Før ble oppløsningen skrudd ned først under 34 bilder i sekundet,
+   og det ble glemt til neste gang.
+   Nå:
+   - Hvert 2. sekund telles bildene som faktisk ble tegnet. Målet er skjermens takt (60 i sekundet,
+     45 på 90 Hz der p90 tegner hvert 2. bilde). Får spillet til mindre enn 90 % av målet to ganger
+     på rad (etter 5 sekunder, og ikke mens nye områder lages), tegnes verden med S = 2:
+     2,25 ganger færre punkter, fortsatt glatt (aldri S = 1, som ga store, grove ruter i v79).
+   - Valget lagres på nettbrettet (localStorage, ikke i spillerens lagring, som deles mellom enheter)
+     og brukes fra første bilde neste gang. Etter 14 dager prøves full oppløsning igjen.
+   - Nivå 2: holder spillet fortsatt under 75 % av målet tre ganger på rad med S = 2, låses det til
+     jevne 30 bilder i sekundet (hvert 2. bilde på 60 Hz, i p90). Jevn takt føles mykere enn en som
+     hopper mellom 35 og 50, og skjermkortet får dobbelt så lang tid per bilde. Lagres på samme måte.
+   ========================================================= */
+const Q91 = { key: 'bn_q91', dmin: 99, w: null, bad: 0, bad2: 0, div: 0, start: 0, last: null };
+function q91Get() { try { const o = JSON.parse(localStorage.getItem(Q91.key) || 'null'); if (o && o.l >= 1 && Date.now() - o.t < 14 * 864e5) return o.l; } catch (e) {} return 0; }
+function q91Set(l) { try { localStorage.setItem(Q91.key, JSON.stringify({ l, t: Date.now() })); } catch (e) {} }
+
+/* erstatter smoothApply (p68): nivå 1 = høyst S = 2, uten pikselbudsjett som kunne gi S = 1 */
+smoothApply = function () {
+  const sc = SCENE; if (!sc || !sc.cv) return; const want = SMOOTH(), big = Math.min(innerWidth, innerHeight) >= 600, S0 = sc.S;
+  const ql = sc.o.hires ? q91Get() : 0; if (WS && !WS.slow68 && ql >= 1) WS.slow68 = 1; if (WS && sc.o.hires && !WS.q91) { WS.q91 = 1; Q91.div = ql >= 2 ? 2 : 0; }
+  const slow = !!(WS && WS.slow68);
+  sc.o.maxS = want ? (slow ? 2 : 3) : WMAXS; sc.o.pxBudget = want ? (slow ? 0 : big ? 3.0e6 : 1.9e6) : (big ? 1.7e6 : 0.9e6); sc.sig = null; sc.resize();
+  const on = want && sc.S >= 2; if (on !== HDM || !on || sc.S !== S0) { HDM = on; if (typeof chunkRelease === 'function') chunkRelease(); }
+  sc.ctx.__hd = HDM ? 1 : 0; sc.cv.style.imageRendering = HDM ? 'auto' : '';
+};
+
+/* skjermens takt: korteste tid mellom to kall fra nettleseren (8,3 / 11,1 / 16,7 ms) */
+{ const _lp91 = Scene.prototype.loop; Scene.prototype.loop = function (now) {
+    const L = this.__q91 || (this.__q91 = { last: 0 }); if (L.last) { const d = now - L.last; if (d > 4 && d < Q91.dmin) Q91.dmin = d; } L.last = now;
+    return _lp91.call(this, now); }; }
+
+function q91Frame(sc) {
+  if (sc !== SCENE || !WS || !WD || !sc.o || !sc.o.hires || document.hidden) return;
+  const now = performance.now(); let w = Q91.w;
+  if (!w || w.sc !== sc) { Q91.w = { sc, t0: now, last: now, n: 0, gap: 0, busy: 0 }; Q91.bad = Q91.bad2 = 0; Q91.start = now; return; }
+  const d = now - w.last; w.last = now; if (d > 250) w.gap += d; else w.n++;   /* lange pauser (bytte av fane, lasting) teller ikke */
+  if (WD.genq && WD.genq.length) w.busy = 1;
+  const el = now - w.t0 - w.gap; if (el < 2000) return;
+  const Td = Math.min(16.7, Q91.dmin), N = sc.fpsDiv || 1, target = 1000 / (Td * N), fps = w.n * 1000 / el;
+  const warm = now - Q91.start > 5000 && WS.tick > 240;
+  if (warm && !w.busy) { Q91.bad = fps < target * 0.9 ? Q91.bad + 1 : 0; Q91.bad2 = WS.slow68 && !Q91.div && fps < target * 0.75 ? Q91.bad2 + 1 : 0; }
+  Q91.last = { fps: Math.round(fps * 10) / 10, target: Math.round(target * 10) / 10, S: sc.S, bad: Q91.bad, div: Q91.div };
+  w.t0 = now; w.n = 0; w.gap = 0; w.busy = 0;
+  if (Q91.bad >= 2 && !WS.slow68) { WS.slow68 = 1; q91Set(1); Q91.bad = Q91.bad2 = 0; Q91.start = now; smoothApply(); }
+  else if (Q91.bad2 >= 3 && WS.slow68 && !Q91.div) { Q91.div = 2; q91Set(2); Q91.bad = Q91.bad2 = 0; }
+}
+{ const _r91 = Scene.prototype.render; Scene.prototype.render = function (...a) { const r = _r91.apply(this, a); try { q91Frame(this); } catch (e) {} return r; }; }
+
+/* den gamle målingen i p68 (under 34 bilder i sekundet) lagres også */
+{ const _cu91 = crittersUpdate; crittersUpdate = function (dt) { const was = WS && WS.slow68; _cu91(dt); try { if (WS && WS.slow68 && !was) q91Set(1); } catch (e) {} }; }
 
 /* =========================================================
    OVERFØR FREMGANG (overføringskode)

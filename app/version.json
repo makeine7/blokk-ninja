@@ -1,12 +1,12 @@
 {
- "web": 81,
+ "web": 82,
  "html": "game.html",
- "size": 4630247,
- "sha256": "786729f3688969ea8b9b8ed2392be6632758236daeb1dd1654ce525a3c340a21",
- "notes": "Ikon på hjemskjermen, lyd og automatiske oppdateringer (app og nettside)",
+ "size": 4635245,
+ "sha256": "b227b6b6aa9ccbc0cdfca70ea1329ac6331f6c457fb73f0fb7006a21d44d4066",
+ "notes": "Jevnere på svake nettbrett: oppløsningen tilpasser seg og huskes",
  "apk": {
   "v": 50,
   "url": "https://raw.githubusercontent.com/makeine7/blokk-ninja/main/app/Blokk-Ninja.apk",
-  "size": 2753478
+  "size": 2755298
  }
 }
