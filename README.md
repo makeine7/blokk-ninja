@@ -8,6 +8,6 @@ Matte-, lese- og arabisk-spill med Min verden, for 2. klasse.
 
 Appen og nettsiden oppdaterer seg selv når en ny versjon legges ut her.
 
-Spill v82 · app v50
+Spill v83 · app v50
 
-Nytt: Jevnere på svake nettbrett: oppløsningen tilpasser seg og huskes
+Nytt: Firefox: tegnes med skjermkortet (ingen fargeoverganger), oppløsningen tilpasser seg og huskes

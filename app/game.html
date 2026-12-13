@@ -1,5 +1,5 @@
 <!doctype html><html lang="nb"><head>
-<script>window.BN_WEBV=82;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
+<script>window.BN_WEBV=83;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
    Denne lille broen lager window.speechSynthesis og SpeechSynthesisUtterance
    oppå appens Java-bro (AndroidTTS), så spillets «les høyt» virker som i Chrome. */
 (function () {
@@ -10076,12 +10076,15 @@ function bpUpdate() {
   if (el) el.textContent = `📐 ${B ? B.n : ''}: ${ok} av ${cells.length}`;
   if (cells.length && ok >= cells.length) { const c = cells.length * 6; WD.bp = null; st.stats.bpDone = (st.stats.bpDone || 0) + 1; giveCoins(c); save(); checkAch(); worldChanged(); SFX.win(); try { confetti(innerWidth / 2, innerHeight / 3, 120); } catch (e) {} wTip(`Du bygde ferdig ${B.n}! +${c} mynter.`); }
 }
+const BPD = {};
+function bpDash(col) { let s = BPD[col]; if (s) return s; s = BPD[col] = document.createElement('canvas'); const K = 8; s.width = s.height = TS * K; const g = s.getContext('2d');
+  g.scale(K, K); g.strokeStyle = col; g.lineWidth = 0.6; g.setLineDash([1.5, 1.5]); g.strokeRect(0.5, 0.5, TS - 1, TS - 1); return s; }
 function drawBp(c) {
   if (!WD.bp) return; const cells = bpCells(WD.bp); c.save();
   for (const q of cells) { if (WD.fg[q.i] === TI[q.k]) continue; const x = (q.i % WW) * TS, y = ((q.i / WW) | 0) * TS;
     if (!WD.fg[q.i]) { c.globalAlpha = 0.33 + 0.12 * Math.sin(WS.now / 300); try { const s = spr('blk_' + q.k); c.drawImage(s.cv, x, y, TS, TS); } catch (e) {} c.globalAlpha = 0.9; c.strokeStyle = '#ffffff'; }
     else { c.globalAlpha = 0.8; c.strokeStyle = '#ff6b6b'; }
-    c.lineWidth = 0.6; c.setLineDash([1.5, 1.5]); c.strokeRect(x + 0.5, y + 0.5, TS - 1, TS - 1); }
+    c.drawImage(bpDash(c.strokeStyle), x, y, TS, TS); } /* v82: ferdig stiplet ramme (stiplede streker tegnes ikke med skjermkortet i Firefox) */
   c.restore();
 }
 
@@ -13038,7 +13041,10 @@ function evDraw(pass, b, c, W, H, cx, cy, night, dyc, uw, low) {
     if (e.k === 'bolt') { const a = boltA(t); if (a > 0) boltDraw(c, e.B, e.ax - cx * e.f + 0, 0, e.col, a, e.w); if (e.hit && t < 600) { const p = e.B.main[e.B.main.length - 1]; c.globalCompositeOperation = 'lighter'; evDot(c, p[0] + e.ax - cx * e.f, p[1], 40, e.col, (1 - t / 600) * 0.9); c.globalCompositeOperation = 'source-over'; } }
     else if (e.k === 'flock') { const x = e.x + e.sp * t; for (let i = 0; i < e.B.length; i++) { const q = e.B[i]; drawBird(c, x + q[0], e.y + q[1] + Math.sin(now / 700 + i) * 2, e.s, now / 90 + q[2], `rgba(${e.cols ? e.cols[i % e.cols.length] : e.col},${(0.85 - night * 0.3).toFixed(2)})`); } }
     else if (e.k === 'circle') { const a = now / 1800, x = e.x + Math.cos(a) * e.r, y = e.y + Math.sin(a) * e.r * 0.4, f = Math.min(1, Math.min(u, 1 - u) * 6); drawBird(c, x, y, 1.6, 1.2 + Math.sin(now / 600) * 0.3, `rgba(40,30,25,${(0.8 * f).toFixed(2)})`); }
-    else if (e.k === 'star') { const x = e.x + e.vx * t, y = e.y + e.vy * t, L = e.big ? 60 : 34, a = Math.sin(u * Math.PI) * (uw ? 1 : Math.max(0.35, night)); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(x, y, x - e.vx / Math.hypot(e.vx, e.vy) * L, y - e.vy / Math.hypot(e.vx, e.vy) * L); g.addColorStop(0, `rgba(255,255,255,${a.toFixed(2)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = g; c.lineWidth = e.big ? 2.2 : 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x - e.vx / Math.hypot(e.vx, e.vy) * L, y - e.vy / Math.hypot(e.vx, e.vy) * L); c.stroke(); evDot(c, x, y, e.big ? 9 : 5, '220,235,255', a); c.globalCompositeOperation = 'source-over'; }
+    else if (e.k === 'star') { const x = e.x + e.vx * t, y = e.y + e.vy * t, L = e.big ? 60 : 34, a = Math.sin(u * Math.PI) * (uw ? 1 : Math.max(0.35, night)); c.globalCompositeOperation = 'lighter';
+      /* v82: halen som 8 biter med fallende styrke i stedet for en streket fargeovergang (Firefox tegner ikke slike med skjermkortet) */
+      const ux = e.vx / Math.hypot(e.vx, e.vy), uy = e.vy / Math.hypot(e.vx, e.vy); c.lineWidth = e.big ? 2.2 : 1.3;
+      for (let s = 0; s < 8; s++) { c.strokeStyle = `rgba(255,255,255,${(a * (1 - (s + 0.5) / 8)).toFixed(3)})`; c.beginPath(); c.moveTo(x - ux * L * s / 8, y - uy * L * s / 8); c.lineTo(x - ux * L * (s + 1) / 8, y - uy * L * (s + 1) / 8); c.stroke(); } evDot(c, x, y, e.big ? 9 : 5, '220,235,255', a); c.globalCompositeOperation = 'source-over'; }
     else if (e.k === 'erupt') { const top = H * 0.43 + dyc * 0.3 - 200, x0 = -evMod(cx * 0.06, BW); for (let ox = x0; ox < W + BW; ox += BW) { const vx = ox + BW * 0.42, vy = top + 200 - 82; if (vx < -200 || vx > W + 200) continue;
         c.globalCompositeOperation = 'lighter'; evDot(c, vx, vy, 70 + 30 * Math.sin(u * 9), '255,120,40', (1 - u) * 0.9); evDot(c, vx, vy, 24, '255,220,120', (1 - u) * 0.9); c.globalCompositeOperation = 'source-over';
         for (const [px, d] of e.puffs) { const tt = t - d; if (tt < 0) continue; const pu = tt / 4000, r = 8 + pu * 46; if (pu > 1) continue; c.fillStyle = `rgba(60,52,52,${(0.5 * (1 - pu)).toFixed(3)})`; c.beginPath(); c.arc(vx + px + pu * 30, vy - 10 - pu * 120, r, 0, 7); c.fill(); }
@@ -13472,6 +13478,83 @@ function q91Frame(sc) {
 
 /* den gamle målingen i p68 (under 34 bilder i sekundet) lagres også */
 { const _cu91 = crittersUpdate; crittersUpdate = function (dt) { const was = WS && WS.slow68; _cu91(dt); try { if (WS && WS.slow68 && !was) q91Set(1); } catch (e) {} }; }
+/* =========================================================
+   v82: FIREFOX-VENNLIGE FARGEOVERGANGER I MIN VERDEN
+   Jacob spiller i Firefox på Android. Firefox tegner lerretet med skjermkortet (DrawTargetWebgl), men bare
+   farger og mønstre/bilder: en fargeovergang (createLinearGradient/createRadialGradient) som fyll faller tilbake
+   til tegning med prosessoren, og da må bildet hentes fra skjermkortet og sendes dit igjen. Min verden
+   gjorde det 2–6 ganger per bilde (dis over landskapet, tåkebånd under fjellene, nordlys, Biblioteket,
+   stjerneskudd, glød i bakgrunnene, UFO-lyset).
+   Her byttes hver slik overgang på verdenens lerret ut med et mønster av en liten, ferdig stripe (lineær) eller
+   et ferdig rundt bilde (sirkel med samme sentrum), som tegnes med skjermkortet i begge nettlesere:
+   - Mønsteret lages når det fylles: for fillRect/strokeRect gjelder det bare den firkanten (da er stripen som regel
+     bare overgangen selv og brukes om igjen), ellers hele lerretet.
+   - Lineær: stripen er 2 punkter bred; 64 punkter dekker overgangen (t = 0..1), og før/etter ligger den første/
+     siste fargen så langt som området trenger (avrundet til 64, så samme stripe brukes igjen). Mønsterets
+     matrise legger stripens lengde langs overgangens retning: (u, v) → P0 + ((v − før)/64)·D + u·D⊥/|D|.
+   - Sirkel: et kvadratisk bilde med 64 punkter per radius, stort nok til å dekke lerretet (høyst 3 radier; ellers er
+     det en glød som fylles i firkanten rundt seg selv, og bildet dekker akkurat den); utenfor radius ligger siste farge.
+   - Stripene lages én gang (LRU, 96 stykk) i små lerreter med willReadFrequently, som alltid tegnes med
+     prosessoren og lastes opp som et lite bilde.
+   - Mens det fylles med et slikt mønster, er glatt skalering på (ellers blir overgangen trappete).
+   - Det samme gjøres på blokkbitene og løvbitene når de lages (trekronenes kanter, trestammene): der ville hver
+     overgang ellers hentet biten tilbake fra skjermkortet, mange ganger per bit, og gitt hakk i nye områder.
+   Koden som tegner, er uendret: den lager fortsatt «overganger» og fyller med dem. NOOPT88 slår dette av.
+   ========================================================= */
+const G92 = { strips: new Map(), made: 0, used: 0, real: 0, off: false /* for tester: ekte overganger */ };
+class Grad92 { constructor(kind, a) { this.kind = kind; this.a = a; this.stops = []; } addColorStop(o, col) { this.stops.push([o, col]); } }
+function g92Get(key, w, h, paint) {
+  let c = G92.strips.get(key); if (c) { G92.strips.delete(key); G92.strips.set(key, c); return c; }
+  c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); paint(g); G92.made++;
+  G92.strips.set(key, c); while (G92.strips.size > 96) G92.strips.delete(G92.strips.keys().next().value); return c; }
+const g92Ceil = (v) => Math.ceil(Math.max(0, v) / 64) * 64;
+/* Q = firkanten som fylles (fillRect/strokeRect, i brukerkoordinater), ellers hele lerretet */
+function g92Pattern(ctx, G, Q) {
+  const st = G.stops; if (!st.length) return null; const key = st.map((s) => s[0] + ':' + s[1]).join('|');
+  let C; if (Q) { const [x, y, w, h] = Q, m = Q[4] || 0; C = [[x - m, y - m], [x + w + m, y - m], [x - m, y + h + m], [x + w + m, y + h + m]]; }
+  else { const inv = ctx.getTransform().inverse(), cw = ctx.canvas.width, ch = ctx.canvas.height; C = [[0, 0], [cw, 0], [0, ch], [cw, ch]].map(([x, y]) => [inv.a * x + inv.c * y + inv.e, inv.b * x + inv.d * y + inv.f]); }
+  const fill = (g, mk) => { const q = mk(); for (const [o, col] of st) q.addColorStop(o, col); g.fillStyle = q; g.fillRect(0, 0, g.canvas.width, g.canvas.height); };
+  if (G.kind === 'L') {
+    const [x0, y0, x1, y1] = G.a, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy; if (!(L2 > 1e-6)) return null;
+    let t0 = 0, t1 = 1; for (const [x, y] of C) { const t = ((x - x0) * dx + (y - y0) * dy) / L2; if (t < t0) t0 = t; if (t > t1) t1 = t; }
+    const P = 64, lo = g92Ceil(-t0 * P) + 2, hi = g92Ceil((t1 - 1) * P) + 2; if (lo + hi > 8192) return null;
+    const cv = g92Get('L' + key + '|' + lo + '|' + hi, 2, lo + P + hi, (g) => fill(g, () => g.createLinearGradient(0, lo, 0, lo + P)));
+    const p = ctx.createPattern(cv, 'repeat'); if (!p || !p.setTransform) return null; const L = Math.sqrt(L2);
+    p.setTransform(new DOMMatrix([-dy / L, dx / L, dx / P, dy / P, x0 - lo / P * dx, y0 - lo / P * dy])); return p;
+  }
+  const [x0, y0, r0, x1, y1, r1] = G.a; if (x0 !== x1 || y0 !== y1 || !(r1 > 0) || r0 < 0 || r0 > r1) return null;
+  let d = r1; for (const [x, y] of C) d = Math.max(d, Math.hypot(x - x1, y - y1)); const K = Math.ceil(d / r1 * 4) / 4; if (K > 8) return null;
+  const R = 64, half = Math.ceil(R * K), S = half * 2;
+  const cv = g92Get('R' + key + '|' + (r0 / r1).toFixed(3) + '|' + K, S, S, (g) => fill(g, () => g.createRadialGradient(half, half, r0 / r1 * R, half, half, R)));
+  const p = ctx.createPattern(cv, 'repeat'); if (!p || !p.setTransform) return null; const s = r1 / R;
+  p.setTransform(new DOMMatrix([s, 0, 0, s, x1 - half * s, y1 - half * s])); return p;
+}
+/* gjør et lerret (verdenens) Firefox-vennlig: overganger lages som Grad92, og blir mønstre når de settes som fyll/strek */
+function g92Install(ctx) {
+  if (!ctx || ctx.__g92) return; ctx.__g92 = 1; const proto = CanvasRenderingContext2D.prototype;
+  const dFill = Object.getOwnPropertyDescriptor(proto, 'fillStyle'), dStroke = Object.getOwnPropertyDescriptor(proto, 'strokeStyle');
+  const cl = proto.createLinearGradient, cr = proto.createRadialGradient;
+  ctx.createLinearGradient = function (...a) { return NOOPT88 || G92.off ? cl.apply(this, a) : new Grad92('L', a); };
+  ctx.createRadialGradient = function (...a) { return NOOPT88 || G92.off ? cr.apply(this, a) : new Grad92('R', a); };
+  const real = (c, G) => { G92.real++; const q = G.kind === 'L' ? cl.apply(c, G.a) : cr.apply(c, G.a); for (const [o, col] of G.stops) q.addColorStop(o, col); return q; };
+  /* stilen huskes; mønsteret lages først når det fylles, for da vet vi hvor stort område det gjelder */
+  const prop = (name, d, flag) => Object.defineProperty(ctx, name, { configurable: true,
+    get() { return this[flag] || d.get.call(this); },
+    set(v) { if (v instanceof Grad92) this[flag] = v; else { this[flag] = null; d.set.call(this, v); } } });
+  prop('fillStyle', dFill, '__g92f'); prop('strokeStyle', dStroke, '__g92s');
+  /* fyll/strek med en overgang: lag mønsteret for området, fyll med glatt skalering (ellers trappete overgang) */
+  const wrap = (m, flag, d, rect) => { const o = proto[m]; ctx[m] = function (...a) { const G = this[flag]; if (!G) return o.apply(this, a);
+      const R = rect && a.length >= 4 ? [a[0], a[1], a[2], a[3], m === 'strokeRect' ? this.lineWidth : 0] : null;
+      const p = g92Pattern(this, G, R); if (p) G92.used++; d.set.call(this, p || real(this, G));
+      const sm = this.imageSmoothingEnabled; this.imageSmoothingEnabled = true; try { return o.apply(this, a); } finally { this.imageSmoothingEnabled = sm; } }; };
+  wrap('fillRect', '__g92f', dFill, true); wrap('fill', '__g92f', dFill, false); wrap('fillText', '__g92f', dFill, false);
+  wrap('stroke', '__g92s', dStroke, false); wrap('strokeRect', '__g92s', dStroke, true); wrap('strokeText', '__g92s', dStroke, false);
+}
+/* installeres på verdenens lerret når Min verden åpnes (smoothApply kalles da, se p68/p91), og på blokkbitene og
+   løvbitene når de lages (kantene på trekronene og trestammene tegnes med overganger, se p68/p69) */
+{ const _sa92 = smoothApply; smoothApply = function (...a) { const r = _sa92.apply(this, a); try { if (SCENE && SCENE.o && SCENE.o.hires && !NOOPT88) g92Install(SCENE.ctx); } catch (e) { console.error(e); } return r; }; }
+{ const _cc92 = chunkCanvas; chunkCanvas = function (...a) { const r = _cc92.apply(this, a); try { if (r && r[1] && !NOOPT88) g92Install(r[1]); } catch (e) {} return r; }; }
+{ const _lc92 = leafCanvas; leafCanvas = function (ch) { const x = _lc92(ch); try { if (x && x.canvas && !NOOPT88) g92Install(x); } catch (e) {} return x; }; }
 
 /* =========================================================
    OVERFØR FREMGANG (overføringskode)

@@ -1,12 +1,12 @@
 {
- "web": 82,
+ "web": 83,
  "html": "game.html",
- "size": 4635245,
- "sha256": "b227b6b6aa9ccbc0cdfca70ea1329ac6331f6c457fb73f0fb7006a21d44d4066",
- "notes": "Jevnere på svake nettbrett: oppløsningen tilpasser seg og huskes",
+ "size": 4643873,
+ "sha256": "958a0e52b1e9bd65b8528c9da8b7283b5931fe87973527a236831eec9b8ac1d8",
+ "notes": "Firefox: tegnes med skjermkortet (ingen fargeoverganger), oppløsningen tilpasser seg og huskes",
  "apk": {
   "v": 50,
   "url": "https://raw.githubusercontent.com/makeine7/blokk-ninja/main/app/Blokk-Ninja.apk",
-  "size": 2755298
+  "size": 2758471
  }
 }
