@@ -1,12 +1,12 @@
 {
- "web": 90,
+ "web": 92,
  "html": "game.html",
- "size": 5424440,
- "sha256": "308d2af5d31e95b67b7ca4ca62a3dc1fb67e499cf776812756bbbbf39c744443",
- "notes": "Vann og lava, malte små spill, neste mål, tallinje, trykk på ord, kister som åpner seg",
+ "size": 5434036,
+ "sha256": "5c3973d78f6e0bbb17584b8825e0f1ba6a14a74c0b7b6dc77a7deec7cadbfca8",
+ "notes": "Raskere Min verden, ny sol og skyer, flammer på fakler, sjefer med krone",
  "apk": {
   "v": 50,
   "url": "https://raw.githubusercontent.com/makeine7/blokk-ninja/main/app/Blokk-Ninja.apk",
-  "size": 3274345
+  "size": 3277709
  }
 }

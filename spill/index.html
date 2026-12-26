@@ -6243,7 +6243,8 @@ function wRemoveObj(a) { const T = TILES[WD.fg[a]]; for (const j of objCells(a))
 function drawObj(c, t, x, y, now) {
   const s = spr('o_' + t.k), o = t.obj, X = x * TS - 1, Y = (y - o.h + 1) * TS - 1; c.drawImage(s.cv, X, Y);
   const k = t.k;
-  if (k === 'peis') { for (let n = 0; n < 6; n++) { c.fillStyle = pick(['#ff922b', '#ffd43b', '#e03131', '#fff3bf']); const fx = X + 8 + Math.random() * 12, fy = Y + 14 + Math.random() * 7; c.fillRect(Math.round(fx), Math.round(fy), 2, 2 + rnd(0, 2)); } }
+  if (k === 'peis' && HDM && !NOSM93) peis91(c, X, Y, now);
+  else if (k === 'peis') { for (let n = 0; n < 6; n++) { c.fillStyle = pick(['#ff922b', '#ffd43b', '#e03131', '#fff3bf']); const fx = X + 8 + Math.random() * 12, fy = Y + 14 + Math.random() * 7; c.fillRect(Math.round(fx), Math.round(fy), 2, 2 + rnd(0, 2)); } }
   else if (k === 'akvarium') { for (let n = 0; n < 3; n++) { const ph = now / (1300 + n * 400) + n * 2, fx = X + 4 + (Math.sin(ph) * 0.5 + 0.5) * 9, fy = Y + 7 + n * 3; c.fillStyle = ['#ff922b', '#ffd43b', '#ff8787'][n]; c.fillRect(Math.round(fx), fy, 3, 2); c.fillRect(Math.round(fx) + (Math.cos(ph) > 0 ? -1 : 3), fy, 1, 2); } if (Math.random() < 0.05) SCENE.parts.push({ x: X + 4 + Math.random() * 10, y: Y + 12, vx: 0, vy: -0.01, g: 0, c: '#e7f5ff', s: 1, life: 600, max: 600 }); }
   else if (k === 'klokke') { const sw = Math.sin(now / 500) * 2; c.fillStyle = '#fab005'; c.fillRect(X + 4 + Math.round(sw), Y + 20, 2, 2); c.fillRect(X + 5, Y + 13, 1, 7); }
   else if (k === 'gulvlampe') { c.fillStyle = 'rgba(255,240,150,.25)'; c.fillRect(X + 1, Y + 8, 8, 4); }
@@ -8780,8 +8781,10 @@ wDrawTop = function (c, sc) {
   if (fresh) { const d = LIMG2.data, n = LW * LH; for (let k = 0, q = 0; k < n; k++, q += 4) { const r = R[k], g = G[k], b = B[k];
       /* litt grunnlys så helt mørke huler ikke blir helt svarte, og en myk kurve så lyset ikke brenner ut */
       d[q] = r < 18 ? 18 : r; d[q + 1] = g < 18 ? 18 : g; d[q + 2] = b < 30 ? 30 : b; }
+    /* v91: øverste rad som ikke er helt lys; over den gjør laget ingenting, og tegnes ikke */
+    let q1 = 0; const n4 = d.length; while (q1 < n4 && d[q1] > 253 && d[q1 + 1] > 253 && d[q1 + 2] > 253) q1 += 4; LCV2.y91 = Math.max(0, Math.floor(q1 / 4 / LW) - 1);
     LCTX2.putImageData(LIMG2, 0, 0); LAST_LM2 = LM; LM.t2 = WS.LC.t; }
-  c.imageSmoothingEnabled = true; c.globalCompositeOperation = 'multiply'; c.drawImage(LCV2, ax * TS + TS / 2, ay * TS + TS / 2, LW * TS, LH * TS); c.globalCompositeOperation = 'source-over';
+  c.imageSmoothingEnabled = true; c.globalCompositeOperation = 'multiply'; { const y9 = NOOPT88 ? 0 : LCV2.y91 || 0; if (y9 < LH) DI0.call(c, LCV2, 0, y9, LW, LH - y9, ax * TS + TS / 2, (ay + y9) * TS + TS / 2, LW * TS, (LH - y9) * TS); } c.globalCompositeOperation = 'source-over';
   /* myk glød rundt lyskilder */
   if (!LOWP() || LM.glows.length < 40) { const gl = LM.glows; c.globalCompositeOperation = 'lighter'; const fl = 0.9 + 0.1 * Math.sin(WS.now / 130);
     for (let k = 0; k < gl.length; k += 3) { const lc = LCOLT[gl[k + 2]]; if (!lc) continue; const t = TILES[gl[k + 2]], flame = t.k === 'fakkel' || t.k === 'lykt' || t.k === 'peis', ph = gl[k] * 7.13 + gl[k + 1] * 3.71, fi = flame ? 0.82 + 0.1 * Math.sin(WS.now / 110 + ph) + 0.08 * Math.sin(WS.now / 47 + ph * 1.7) : 1, rad = (10 + t.li * 1.5) * (flame ? 1.05 + 0.08 * fi : 1), a = (flame ? 0.34 * fi * fl : 0.2); /* v49: hver flamme blafrer i sin egen takt */
@@ -9091,9 +9094,14 @@ function windTick(now) {
 function swayOff(wy, t) { return Math.sin(t * 1.9 + wy * 0.55) * (0.35 + WIND.s * 0.45) + WIND.v * 0.9 + Math.sin(t * 5.3 + wy * 1.3) * WIND.s * 0.25; }
 function wDrawLeaves(c, camx, camy, W, H, now) {
   const [a, b, e, d] = chunkRange(camx, camy, W, H), t = now / 1000, sway = !st.set.noSway;
+  const sm9 = c.imageSmoothingEnabled; if (!NOOPT88 && HDM) c.imageSmoothingEnabled = true;
   for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= e; cx++) { const ch = CHUNKS.get(cy * 1000 + cx); if (!ch || !ch.lrows || !ch.l) continue; const X = cx * CHPX, Y = cy * CHPX;
+    /* v91: bare bredden det er blader i */
+    const L9 = ch.lx91 || [0, CHPX], k9 = ch.l.width / CHPX, u = L9[0], w = L9[1] - L9[0]; if (!NOOPT88 && ch.lx91) { if (!sway || !ch.lsky) { DI0.call(c, ch.l, u * k9, 0, w * k9, ch.l.height, X + u, Y, w, CHPX); continue; }
+      for (let ly = 0; ly < CHK; ly++) { if (!(ch.lrows & (1 << ly))) continue; let e = ly; const o = swayOff(cy * CHK + ly, t); DI0.call(c, ch.l, u * k9, ly * TS * k9, w * k9, TS * k9, X + u + o, Y + ly * TS, w, TS); } continue; }
     if (!sway || !ch.lsky) { c.drawImage(ch.l, X, Y); continue; }
     for (let ly = 0; ly < CHK; ly++) { if (!(ch.lrows & (1 << ly))) continue; const o = swayOff(cy * CHK + ly, t); c.drawImage(ch.l, 0, ly * TS, CHPX, TS, X + o, Y + ly * TS, CHPX, TS); } }
+  c.imageSmoothingEnabled = sm9;
 }
 /* v77: bladene: nå i wDrawChunksA i p88.js */
 { const _rel = chunkRelease; chunkRelease = function () { CHUNKS.forEach((ch) => { if (ch.l) { ch.l.width = ch.l.height = 0; ch.l = ch.lx = null; } }); _rel(); }; }
@@ -12139,8 +12147,9 @@ function hdDraw2(n, im, a, b, c, d, e, f, g, hh) { if (this.__hd && im && (im.__
     return hdDraw1.call(this, n, im, a, b, c, d, e, f, g, hh); }
 
 /* ---------- Myke skyer ---------- */
-function softCloud(w, h, seed) { const k = 4, c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const g = c.getContext('2d'), W = w * k, H = h * k, n = 5 + Math.floor(h2(seed, 1, 141) * 3);
-  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = W * (0.12 + t * 0.76), r = H * (0.28 + Math.sin(t * Math.PI) * 0.32) * (0.8 + h2(seed, i, 142) * 0.4), y = H * 0.78 - r * 0.55;
+function softCloud(w, h, seed) { if (typeof cloudImg93 === 'function' && !NOSM93) return cloudImg93(20 + seed, '#ffffff'); /* v91: samme fyldige skyer som i kampen */
+  const k = 4, c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const g = c.getContext('2d'), W = w * k, H = h * k, n = 5 + Math.floor(h2(seed, 1, 141) * 3);
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = W * (0.12 + t * 0.76), r = Math.min((H * 0.78 - 3) / 1.55, H * (0.28 + Math.sin(t * Math.PI) * 0.32) * (0.8 + h2(seed, i, 142) * 0.4)), y = H * 0.78 - r * 0.55;
     const gg = g.createRadialGradient(x - r * 0.25, y - r * 0.35, r * 0.1, x, y, r); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.75, 'rgba(244,247,252,.95)'); gg.addColorStop(1, 'rgba(225,232,244,0)'); g.fillStyle = gg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   const fb = g.createLinearGradient(0, H * 0.55, 0, H); fb.addColorStop(0, 'rgba(255,255,255,0)'); fb.addColorStop(1, 'rgba(205,215,232,.55)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = fb; g.fillRect(0, 0, W, H); return c; }
 const SOFTC = new WeakMap();
@@ -12918,6 +12927,9 @@ const BGBOT = { skog: [[130,158,155],[101,142,115],[58,106,49]], eng: [[157,193,
 const BGOS = { skog: [118,204,230], eng: [165,209,234], kirse: [193,210,235], orken: [187,217,243], mesa: [197,219,243], myr: [193,214,240], vulkan: [201,213,241], sopp: [187,198,248], mork: [168,206,241], sno: [156,200,233], isspir: [181,206,239], jungel: [191,206,251], bambus: [197,213,238], eventyr: [193,209,236], skygge: [174,208,240], hav: [186,204,256] };
 function bgOpaqueLater(E, bb) { if (E.os || E.tmp) return; const k = bb === 'strand' ? 'hav' : bb; E.os = E.img && BGOS[k] ? BGOS[k] : [BH, BH, BH]; }
 function bgBiomesAt(mx) { let b = BIO3[clamp(mx, 0, WW - 1)], b2 = null, t = 0; for (const seg of W3) { const a = seg[0]; if (a > 0 && Math.abs(mx - a) < 40) { const L = BIO3[a - 1], Rr = BIO3[a]; if (L !== Rr) { b = L; b2 = Rr; t = (mx - a + 40) / 80; } } } return [b, b2, t]; }
+/* v91: øverst i de malte lagene er bildet helt gjennomsiktig. De radene tegnes ikke. Finnes ut én gang per bilde. */
+function bgTop91(E, k, b) { if (!E || !E.img || NOOPT88) return 0; const I = bgImgs(b), im = Array.isArray(I) ? I[k] : null; if (!im) return 0; const T = E.tp91 || (E.tp91 = []); if (T[k] != null) return T[k]; try { const w = 160, h = BH >> 1, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let y = 0; for (; y < h; y++) { let any = false; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 0) { any = true; break; } if (any) break; } T[k] = Math.max(0, y * 2 - 4); } catch (e) { T[k] = 0; } return T[k]; }
+function bgPut91(c, img, x0, ty, W, hk, t) { hk = Math.min(BH, hk); if (hk <= t) return; const q = img.height / BH; for (let x = x0; x < W; x += BW) { if (!t && hk >= BH) c.drawImage(img, snapPx(x), ty, BW + 1, BH); else c.drawImage(img, 0, t * q, img.width, (hk - t) * q, snapPx(x), ty + t, BW + 1, hk - t); } }
 function bgScene83(c, W, H, cx, cy, K, b0, dyc, low, night) {
   const mx = Math.floor((cx + W / 2) / TS); if (isLeg(WD, Math.floor(clamp(mx, 0, WW - 1) / RW))) return false;
   const [b, b2, t] = bgBiomesAt(mx), list = [[b, 1]]; if (b2 && t > 0.02) list.push([b2, t]); if (!BGR[b] && !(b2 && BGR[b2])) return false;
@@ -12933,12 +12945,12 @@ function bgScene83(c, W, H, cx, cy, K, b0, dyc, low, night) {
     const EA = bgLayers(list[0][0]), EB = list[1] ? bgLayers(list[1][0]) : null;
     if (EA && EB && !NOOPT88) { /* v80: to biomer – ett ferdig blandet bilde og én fyllfarge */
       bgOpaqueLater(EA, list[0][0]); bgOpaqueLater(EB, list[1][0]); bgTint(EA, K, night, k); bgTint(EB, K, night, k); const o = bgBlend(k, EA, EB, list[1][1]), img = o.cv, x0 = -((((cx * f) % BW) + BW) % BW);
-      if (hk >= BH) for (let x = x0; x < W; x += BW) c.drawImage(img, snapPx(x), ty, BW + 1, BH); else if (hk > 0) { const sh = hk * img.height / BH; for (let x = x0; x < W; x += BW) c.drawImage(img, 0, 0, img.width, sh, snapPx(x), ty, BW + 1, hk); }
+      bgPut91(c, img, x0, ty, W, hk, Math.min(bgTop91(EA, k, list[0][0]), bgTop91(EB, k, list[1][0])));
       if (top + BH < H) { const fy = Math.round(top + BH) - 1, fe = Math.min(fy + H - top - BH + 2, fillEnd); if (fe > fy) { c.fillStyle = o.fill; c.fillRect(0, fy, W, fe - fy); } }
       if (k === 0 && !low) for (const [bb, a] of list) { const E = bb === list[0][0] ? EA : EB; if (BGGLOW[bb] && !E.img) for (const [, fx, dy, col, rr] of BGGLOW[bb]) for (let x = x0; x < W + BW; x += BW) { const gx = x + fx * BW, gy = top + BGY + dy, a2 = (0.35 + 0.2 * Math.sin(now / 700)) * a; const q = c.createRadialGradient(gx, gy, 0, gx, gy, rr); q.addColorStop(0, `rgba(${col},${a2.toFixed(3)})`); q.addColorStop(1, `rgba(${col},0)`); c.globalCompositeOperation = 'lighter'; c.fillStyle = q; c.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); c.globalCompositeOperation = 'source-over'; } }
     } else
     for (const [bb, a] of list) { const E = bgLayers(bb); if (!E) continue; bgOpaqueLater(E, bb); bgTint(E, K, night, k); const img = E.tint[k], x0 = -((((cx * f) % BW) + BW) % BW); c.globalAlpha = a;
-      if (hk >= BH) for (let x = x0; x < W; x += BW) c.drawImage(img, snapPx(x), ty, BW + 1, BH); else if (hk > 0) { const sh = hk * img.height / BH; for (let x = x0; x < W; x += BW) c.drawImage(img, 0, 0, img.width, sh, snapPx(x), ty, BW + 1, hk); } if (top + BH < H) { const fy = Math.round(top + BH) - 1, fe = Math.min(fy + H - top - BH + 2, fillEnd); if (fe > fy) { c.fillStyle = E.botT[k]; c.fillRect(0, fy, W, fe - fy); } } c.globalAlpha = 1;
+      bgPut91(c, img, x0, ty, W, hk, bgTop91(E, k, bb)); if (top + BH < H) { const fy = Math.round(top + BH) - 1, fe = Math.min(fy + H - top - BH + 2, fillEnd); if (fe > fy) { c.fillStyle = E.botT[k]; c.fillRect(0, fy, W, fe - fy); } } c.globalAlpha = 1;
       if (k === 0 && BGGLOW[bb] && !low && !E.img) for (const [, fx, dy, col, rr] of BGGLOW[bb]) for (let x = x0; x < W + BW; x += BW) { const gx = x + fx * BW, gy = top + BGY + dy, a2 = (0.35 + 0.2 * Math.sin(now / 700)) * a; const q = c.createRadialGradient(gx, gy, 0, gx, gy, rr); q.addColorStop(0, `rgba(${col},${a2.toFixed(3)})`); q.addColorStop(1, `rgba(${col},0)`); c.globalCompositeOperation = 'lighter'; c.fillStyle = q; c.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); c.globalCompositeOperation = 'source-over'; } }
     if (k < 2 && !low) { const fy = top + BGY + 20, fc = rgbMix(K.bot, [255, 255, 255], 0.25 * K.sun), q = c.createLinearGradient(0, fy - 30, 0, fy + 40); q.addColorStop(0, `rgba(${fc[0] | 0},${fc[1] | 0},${fc[2] | 0},0)`); q.addColorStop(0.6, `rgba(${fc[0] | 0},${fc[1] | 0},${fc[2] | 0},${(0.18 - k * 0.06).toFixed(3)})`); q.addColorStop(1, `rgba(${fc[0] | 0},${fc[1] | 0},${fc[2] | 0},0)`); c.fillStyle = q; c.fillRect(0, fy - 30, W, 70); } }
   c.imageSmoothingEnabled = false;
@@ -13326,6 +13338,8 @@ function sky88(c, W, H, K, cx, dyc, night) {
 const WA88 = []; /* 'rgba(255,255,255,0.37)' osv. lages én gang */
 function whiteA88(q) { return WA88[q] || (WA88[q] = `rgba(255,255,255,${(q / 100).toFixed(2)})`); }
 /* ---------- Overflaten (fra p61, samme rekkefølge; himmel og Melkeveien fra SKY88) ---------- */
+/* v91: sola er malt ferdig (varm glød og lys skive), i stedet for et lite bilde som ble forstørret til ruter */
+const SUN91 = {}; function sun91(low) { if (SUN91[low]) return SUN91[low]; const c = SUN91[low] = document.createElement('canvas'), n = 384, h = n / 2; c.width = c.height = n; const g = c.getContext('2d'), col = low ? '255,190,110' : '255,244,200', q = g.createRadialGradient(h, h, 0, h, h, h); q.addColorStop(0, `rgba(${col},.95)`); q.addColorStop(0.12, `rgba(${col},.62)`); q.addColorStop(0.28, `rgba(${col},.30)`); q.addColorStop(0.55, `rgba(${col},.10)`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(0, 0, n, n); const d = g.createRadialGradient(h - 5, h - 6, 2, h, h, 25); d.addColorStop(0, '#ffffff'); d.addColorStop(0.6, low ? '#ffe3b0' : '#fffbe2'); d.addColorStop(1, low ? '#ffc078' : '#fff0a8'); g.fillStyle = d; g.beginPath(); g.arc(h, h, 23, 0, 7); g.fill(); return c; }
 function surfBack88(c, sc, cx, cy) {
   if (!GLOWSPR) gfxInit();
   const W = sc.W, H = sc.H, K = skyCols(WD.time), now = WS.now, low = LOWP(), night = 1 - K.sun;
@@ -13347,9 +13361,8 @@ function surfBack88(c, sc, cx, cy) {
   if (sy < H * 0.8) {
     /* solstråler */
     if (!low && K.sun > 0.3) { c.globalCompositeOperation = 'lighter'; const ra = 0.05 + K.dusk * 0.05; for (let k = 0; k < 7; k++) { const a0 = k * 0.9 + now / 26000, a1 = a0 + 0.12; c.fillStyle = `rgba(255,240,200,${(ra * (0.6 + 0.4 * Math.sin(now / 1800 + k))).toFixed(3)})`; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a0) * W, sy + Math.sin(a0) * W); c.lineTo(sx + Math.cos(a1) * W, sy + Math.sin(a1) * W); c.closePath(); c.fill(); } c.globalCompositeOperation = 'source-over'; }
-    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; c.drawImage(GLOWSPR, sx - 90, sy - 90, 180, 180); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    c.fillStyle = K.dusk > 0.3 ? '#ffd9a0' : '#fff6c8'; c.beginPath(); c.arc(sx, sy, 10, 0, 7); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(sx - 2, sy - 2, 6, 0, 7); c.fill(); }
-  if (my < H * 0.8) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.35; c.drawImage(GLOWSPR, mx - 50, my - 50, 100, 100); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(MOONSPR, snapPx(mx - 9), snapPx(my - 9)); }
+    { const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; DI0.call(c, sun91(K.dusk > 0.3), sx - 96, sy - 96, 192, 192); c.imageSmoothingEnabled = sm; } }
+  if (my < H * 0.8) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.35; c.imageSmoothingEnabled = true; c.drawImage(GLOWSPR, mx - 50, my - 50, 100, 100); c.imageSmoothingEnabled = false; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(MOONSPR, snapPx(mx - 9), snapPx(my - 9)); }
   const ca = 0.25 + K.sun * 0.6; for (let i = 0; i < (low ? 4 : 8); i++) { const f = i % 2 ? 0.1 : 0.2, sp = i % 2 ? 0.004 : 0.008, x = ((i * 173.3 + now * sp - cx * f) % (W + 160) + W + 160) % (W + 160) - 80, y = H * (0.08 + (i * 0.37 % 1) * 0.3) + dyc * f * 0.5, sc2 = i % 2 ? 1 : 1.6; c.globalAlpha = ca * (i % 2 ? 0.7 : 1); const cl = CLOUDS[i % CLOUDS.length]; c.drawImage(cl, snapPx(x), snapPx(y), cl.width * sc2, cl.height * sc2); } c.globalAlpha = 1;
   /* lagene (p83: malte lag, ellers p67) */
   const haze = rgbMix(K.bot, [16, 20, 50], night * 0.6);
@@ -13382,18 +13395,28 @@ function chunkInk88(ch, cx, cy) {
     if (f && !t.s && !t.part && !t.door && !t.obj && !t.chest && f !== TI.kiste_apen && !LEAFSWAY[f]) ia = 1;
     if (trunks && f && TRK[t.k]) ia = 1; } }
   ch.ea = !ia; ch.eb = !ib;
+  /* v91: hvilke av de 4 × 4 delene i biten det er noe i (med én rute slingringsmonn, for greiner og kanter som stikker ut) */
+  const ma = new Uint8Array(4), mb = new Uint8Array(4), put = (m, lx, ly) => { for (let y = Math.max(0, ly - 1) >> 2; y <= Math.min(CHK - 1, ly + 1) >> 2; y++) for (let x = Math.max(0, lx - 1) >> 2; x <= Math.min(CHK - 1, lx + 1) >> 2; x++) m[y] |= 1 << x; };
+  const so = (x, y) => { if (x < 0 || y < 0 || x >= WW || y >= WH) return true; const t = TILES[fg[y * WW + x]]; return !!(t.s && !t.see && !t.door); };
+  for (let ly = -1; ly <= CHK; ly++) { const y = Y0 + ly; if (y < 0 || y >= WH) continue; for (let lx = -1; lx <= CHK; lx++) { const x = X0 + lx; if (x < 0 || x >= WW) continue; const i = y * WW + x, f = fg[i]; const op = f && TILES[f].s && !TILES[f].see && !TILES[f].door; if (bg[i] && !(op && so(x - 1, y) && so(x + 1, y) && so(x, y - 1) && so(x, y + 1))) put(ma, lx, ly); if (f) { const t = TILES[f]; if (t.s) put(mb, lx, ly); else put(ma, lx, ly); } } }
+  ch.ra = ch.ea ? [] : rects91(ma); ch.rb = ch.eb ? [] : rects91(mb);
 }
+/* slår sammen fylte deler til så få rektangler som mulig: [x, y, b, h] i deler */
+function rects91(m) { const R = []; for (let y = 0; y < 4; y++) { let x = 0; while (x < 4) { if (!(m[y] >> x & 1)) { x++; continue; } let e = x; while (e < 4 && m[y] >> e & 1) e++; const p = R.find((r) => r[0] === x && r[2] === e - x && r[1] + r[3] === y); if (p) p[3]++; else R.push([x, y, e - x, 1]); x = e; } } return R; }
+const CQ91 = CHPX / 4;
+function chunkPut91(c, cv, R, X, Y) { if (!R || (R.length === 1 && R[0][2] === 4 && R[0][3] === 4)) { c.drawImage(cv, X, Y); return; } const k = cv.width / CHPX, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; for (const [x, y, w, h] of R) DI0.call(c, cv, x * CQ91 * k, y * CQ91 * k, w * CQ91 * k, h * CQ91 * k, X + x * CQ91, Y + y * CQ91, w * CQ91, h * CQ91); c.imageSmoothingEnabled = sm; }
 { const _cb88 = chunkBuild; chunkBuild = function (ch, cx, cy) { _cb88(ch, cx, cy); chunkInk88(ch, cx, cy); }; }
 
 /* Lag 1 (p10c + p28 + p40): bakvegger og pynt, dører som står åpne, møbler, kister og fakler; så rydding og bladene */
 wDrawChunksA = function (c, camx, camy, W, H, now) {
   CHFRAME++; const [a, b, e, d] = chunkRange(camx, camy, W, H); const fg = WD.fg, CY = Math.ceil(WH / CHK) - 1;
-  for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= e; cx++) { const ch = chunkGet(cx, cy); if (!ch.ea || NOOPT88) c.drawImage(ch.a, cx * CHPX, cy * CHPX); }
+  for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= e; cx++) { const ch = chunkGet(cx, cy); if (NOOPT88) c.drawImage(ch.a, cx * CHPX, cy * CHPX); else if (!ch.ea) chunkPut91(c, ch.a, ch.ra, cx * CHPX, cy * CHPX); }
   for (let cy = b; cy <= Math.min(d + 1, CY); cy++) for (let cx = Math.max(0, a - 1); cx <= e; cx++) { const ch = (cy > d || cx < a) ? chunkGet(cx, cy) : CHUNKS.get(cy * 1000 + cx); if (!ch) continue;
     for (const i of ch.dynA) { const f = fg[i], t = TILES[f]; if (!t) continue; const x = i % WW, y = (i / WW) | 0;
       if (t.door) { if ((WD.doors[i] || 0) > now) c.drawImage(btex('dor_apen').cv, x * TS, y * TS); continue; }
       if (t.obj) { drawObj(c, t, x, y, now); continue; }
       if (t.chest || f === TI.kiste_apen) { if (cy <= d && cx >= a) drawBigChest(c, f, x, y); continue; }
+      if (f === TI.fakkel && HDM && !NOSM93) { flame91(c, x, y, now); continue; }
       if (f === TI.fakkel && Math.random() < 0.25) { c.fillStyle = pick(['#ffd43b', '#ff922b', '#fff3bf']); c.fillRect(x * TS + 3 + rnd(-1, 1), y * TS - rnd(0, 1), 1, 1); } } }
   /* v80: færre biter i minnet (bildet er zoomet inn, så det synes færre) – mindre minne på skjermkortet */
   if (CHUNKS.size > 100) { const arr = [...CHUNKS.entries()].sort((p, q) => p[1].used - q[1].used); for (let k = 0; k < arr.length - 80; k++) CHUNKS.delete(arr[k][0]); }
@@ -13403,7 +13426,7 @@ wDrawChunksA = function (c, camx, camy, W, H, now) {
 /* Lag 2 (p10c): faste blokker foran helten, pluss lamper, ledninger, brytere og lukkede dører */
 wDrawChunksB = function (c, camx, camy, W, H, now) {
   const [a, b, e, d] = chunkRange(camx, camy, W, H); const fg = WD.fg;
-  for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= e; cx++) { const ch = CHUNKS.get(cy * 1000 + cx) || chunkGet(cx, cy); if (!ch.eb || NOOPT88) c.drawImage(ch.b, cx * CHPX, cy * CHPX);
+  for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= e; cx++) { const ch = CHUNKS.get(cy * 1000 + cx) || chunkGet(cx, cy); if (NOOPT88) c.drawImage(ch.b, cx * CHPX, cy * CHPX); else if (!ch.eb) chunkPut91(c, ch.b, ch.rb, cx * CHPX, cy * CHPX);
     for (const i of ch.dynB) { const f = fg[i], t = TILES[f]; if (!t) continue; const x = i % WW, y = (i / WW) | 0;
       if (t.door) { if ((WD.doors[i] || 0) > now) continue; c.drawImage(btex(t.tex).cv, x * TS, y * TS); continue; }
       let tex = t.tex; if (f === TI.lampe && WD.lit.has(i)) tex = 'lampe_on'; else if (f === TI.ledning && WD.power.has(i)) tex = 'ledning_on'; else if (f === TI.bryter && WD.on.has(i)) tex = 'bryter_on';
@@ -13886,15 +13909,15 @@ function leafStamp95(tex, lv, v) { const key = tex + lv + v; let c = LST95[key];
 function leafLv95(x, y) { let du = 0, dd = 0; while (du < 5 && isLeafAt(x, y - du - 1)) du++; while (dd < 5 && isLeafAt(x, y + dd + 1)) dd++; let v = 3.9 - (du / Math.max(1, du + dd)) * 3.3 - (du === 0 && dd === 0 ? 1 : 0); if (!isLeafAt(x - 1, y)) v += 0.5; if (!isLeafAt(x + 1, y)) v -= 0.8; return clamp(Math.round(v + (h2(x, y, 951) - 0.5) * 0.9), 0, 4); }
 const leafN95 = (x, y) => x >= 0 && x < WW && y >= 0 && y < WH && LEAFNICE[WD.fg[y * WW + x]] === 1;
 { const _dl95 = drawLeafTile; drawLeafTile = function (L, ch, f, x, y, lx, ly) { if (L.__hd !== 2 || !LEAFNICE[f] || NOSM93) return _dl95(L, ch, f, x, y, lx, ly); ch.lrows |= 1 << ly; if (y <= (WD.surf[x] || 96) + 3) ch.lsky = 1; ch.q95 = 1; }; }
-{ const _cb95 = chunkBuild; chunkBuild = function (ch, cx, cy) { ch.q95 = 0; _cb95(ch, cx, cy); if (!HDM || NOSM93 || !ch.ax || ch.ax.__hd !== 2) return; const X0 = cx * CHK, Y0 = cy * CHK;
+{ const _cb95 = chunkBuild; chunkBuild = function (ch, cx, cy) { ch.q95 = 0; ch.lx91 = null; _cb95(ch, cx, cy); if (!HDM || NOSM93 || !ch.ax || ch.ax.__hd !== 2) return; const X0 = cx * CHK, Y0 = cy * CHK;
   if (!ch.q95) { let e = 0; for (let k = -1; k <= CHK && !e; k++) if (leafN95(X0 + k, Y0 - 1) || leafN95(X0 + k, Y0 + CHK) || leafN95(X0 - 1, Y0 + k) || leafN95(X0 + CHK, Y0 + k)) e = 1; if (!e) return; if (!ch.l) leafCanvas(ch); }
-  const L = leafCanvas(ch), sm = L.imageSmoothingEnabled; L.imageSmoothingEnabled = true; let sky = ch.lsky;
+  const L = leafCanvas(ch), sm = L.imageSmoothingEnabled; L.imageSmoothingEnabled = true; let sky = ch.lsky, lo = 99, hi = -99;
   /* innerst: tett farge så ingen hull synes */
-  for (let ly = -1; ly <= CHK; ly++) for (let lx = -1; lx <= CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (!leafN95(x, y)) continue; const P = leafPal(TILES[WD.fg[y * WW + x]].tex), a = isLeafAt(x - 1, y) ? 0 : 2, b = isLeafAt(x + 1, y) ? 0 : 2, t = isLeafAt(x, y - 1) ? 0 : 2, d = isLeafAt(x, y + 1) ? 0 : 2; L.fillStyle = P.dark; L.fillRect(lx * TS + a, ly * TS + t, TS - a - b, TS - t - d); }
+  for (let ly = -1; ly <= CHK; ly++) for (let lx = -1; lx <= CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (!leafN95(x, y)) continue; const P = leafPal(TILES[WD.fg[y * WW + x]].tex), a = isLeafAt(x - 1, y) ? 0 : 2, b = isLeafAt(x + 1, y) ? 0 : 2, t = isLeafAt(x, y - 1) ? 0 : 2, d = isLeafAt(x, y + 1) ? 0 : 2; L.fillStyle = P.dark; L.fillRect(lx * TS + a, ly * TS + t, TS - a - b, TS - t - d); lo = Math.min(lo, lx); hi = Math.max(hi, lx); }
   /* løvklasene: nederst først, så de lyse klasene øverst ligger foran */
   for (let ly = CHK; ly >= -1; ly--) for (let lx = -1; lx <= CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (!leafN95(x, y)) continue; if (y <= (WD.surf[clamp(x, 0, WW - 1)] || 96) + 3) sky = 1; const tex = TILES[WD.fg[y * WW + x]].tex, lv = leafLv95(x, y), R = h2(x, y, 952), S = 14.5 + h2(x, y, 953) * 3, ox = (h2(x, y, 954) - 0.5) * 2.4, oy = (h2(x, y, 955) - 0.5) * 2;
     DI0.call(L, leafStamp95(tex, lv, Math.floor(R * 4)), lx * TS + 4 + ox - S / 2, ly * TS + 4 + oy - S / 2, S, S); for (const q of [ly - 1, ly, ly + 1]) if (q >= 0 && q < CHK) ch.lrows |= 1 << q; }
-  ch.lsky = sky; L.imageSmoothingEnabled = sm; }; }
+  ch.lsky = sky; if (lo <= hi) { ch.lx91 = [Math.max(0, lo * TS - 6), Math.min(CHPX, hi * TS + TS + 6)]; } L.imageSmoothingEnabled = sm; }; }
 
 /* ---------- terrenget: runde hjørner ute og myke overganger i krokene; sopphatter som ordentlige hatter ---------- */
 /* Blokkene er like store og like harde som før – det er bare tegningen som rundes av. */
@@ -13909,9 +13932,9 @@ const MIX95 = TILES.map((t, i) => (!TER95[i] || t.k === 'slim' || /gress/.test(t
 function mixStamp95(m, d, v) { const key = m + '_' + d + '_' + v; let c = MIXS95[key]; if (c) return c; const Z = 6; c = MIXS95[key] = document.createElement('canvas'); c.width = c.height = TS * Z; const g = c.getContext('2d'), r = srand(m * 31 + d * 7 + v * 131 + 5); r(); g.scale(Z, Z); g.imageSmoothingEnabled = true; DI0.call(g, btex(TILES[m].tex).cv, 0, 0, TS, TS); g.globalCompositeOperation = 'destination-in'; g.translate(TS / 2, TS / 2); g.rotate(d * Math.PI / 2); g.translate(-TS / 2, -TS / 2); g.beginPath(); g.moveTo(-0.5, -0.5); g.lineTo(0.6, -0.5); let y = 0; while (y < TS) { const h = 1.6 + r() * 1.5, e = 1.2 + r() * 2.1, y2 = Math.min(TS + 0.5, y + h); g.quadraticCurveTo(e * 1.5, (y + y2) / 2, 0.6, y2); y = y2; } g.lineTo(-0.5, TS + 0.5); g.closePath(); g.fill(); return c; }
 { const _cb95b = chunkBuild; chunkBuild = function (ch, cx, cy) { _cb95b(ch, cx, cy); if (!HDM || NOSM93 || !ch.ax || ch.ax.__hd !== 2) return; const X0 = cx * CHK, Y0 = cy * CHK, A = ch.ax, B = ch.bx, pow = CH_POW(); let cap = 0;
   for (let ly = 0; ly < CHK; ly++) for (let lx = 0; lx < CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (x >= WW || y >= WH) continue; const i = y * WW + x, f = WD.fg[i], X = lx * TS, Y = ly * TS; if (CAP95[f]) { cap = 1; continue; }
-    if (nat95(x, y)) { if (pow.includes(f)) continue; let wall = 0; for (const sy of [-1, 1]) for (const sx of [-1, 1]) { if (solid95(x + sx, y) || solid95(x, y + sy) || solid95(x + sx, y + sy) || x + sx < 0 || x + sx >= WW || !dry95(x + sx, y) || !dry95(x, y + sy)) continue; if (!wall && WD.bg[i]) { wall = 1; A.drawImage(btexDark(TILES[WD.bg[i]].tex), X, Y); ch.ea = 0; }
+    if (nat95(x, y)) { if (pow.includes(f)) continue; let wall = 0; for (const sy of [-1, 1]) for (const sx of [-1, 1]) { if (solid95(x + sx, y) || solid95(x, y + sy) || solid95(x + sx, y + sy) || x + sx < 0 || x + sx >= WW || !dry95(x + sx, y) || !dry95(x, y + sy)) continue; const wb = WD.bg[i] || WD.bg[i + sx] || WD.bg[i + sy * WW]; if (!wall && wb) { wall = 1; A.drawImage(btexDark(TILES[wb].tex), X, Y); if (ch.ea) { ch.ea = 0; ch.ra = null; } }
         const px = sx < 0 ? X : X + TS, py = sy < 0 ? Y : Y + TS, r = sy < 0 ? 3.4 : 2.8; B.globalCompositeOperation = 'destination-out'; B.fillStyle = '#000'; corner95(B, px, py, -sx, -sy, r); B.fill(); B.globalCompositeOperation = 'source-over'; B.strokeStyle = sy < 0 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.4)'; B.lineWidth = 0.7; B.beginPath(); B.moveTo(px - sx * r, py); B.quadraticCurveTo(px - sx * r * 0.12, py - sy * r * 0.12, px, py - sy * r); B.stroke(); } }
-    else if (!solid95(x, y) && !WD.lq[i]) { for (const sy of [1, -1]) for (const sx of [-1, 1]) { if (!nat95(x + sx, y) || !nat95(x, y + sy) || y + sy < 0 || y + sy >= WH) continue; const tx = WD.fg[(y + sy) * WW + x], ts = TILES[WD.fg[y * WW + x + sx]].tex; if (pow.includes(tx) || pow.includes(WD.fg[y * WW + x + sx])) continue; const px = sx < 0 ? X : X + TS, py = sy < 0 ? Y : Y + TS; B.save(); corner95(B, px, py, -sx, -sy, 3); B.clip(); B.drawImage(btex(sy > 0 ? TILES[tx].tex : ts).cv, X, sy > 0 ? Y + (sx ? 5 : 0) : Y); B.restore(); ch.eb = 0; } } }
+    else if (!solid95(x, y) && !WD.lq[i]) { for (const sy of [1, -1]) for (const sx of [-1, 1]) { if (!nat95(x + sx, y) || !nat95(x, y + sy) || y + sy < 0 || y + sy >= WH) continue; const tx = WD.fg[(y + sy) * WW + x], ts = TILES[WD.fg[y * WW + x + sx]].tex; if (pow.includes(tx) || pow.includes(WD.fg[y * WW + x + sx])) continue; const px = sx < 0 ? X : X + TS, py = sy < 0 ? Y : Y + TS; B.save(); corner95(B, px, py, -sx, -sy, 3); B.clip(); B.drawImage(btex(sy > 0 ? TILES[tx].tex : ts).cv, X, sy > 0 ? Y + (sx ? 5 : 0) : Y); B.restore(); if (ch.eb) { ch.eb = 0; ch.rb = null; } } } }
   /* ujevn overgang der to ulike bergarter møtes (ikke gress, det har egen kant) */
   for (let ly = 0; ly < CHK; ly++) for (let lx = 0; lx < CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (x >= WW || y >= WH) continue; const f = MIX95[WD.fg[y * WW + x]]; if (!f) continue; for (let d = 0; d < 4; d++) { const nx = x + (d === 0 ? -1 : d === 2 ? 1 : 0), ny = y + (d === 1 ? -1 : d === 3 ? 1 : 0); if (nx < 0 || ny < 0 || nx >= WW || ny >= WH) continue; const m = MIX95[WD.fg[ny * WW + nx]]; if (m > f) DI0.call(B, mixStamp95(m, d, Math.floor(h2(x, y, 971 + d) * 3)), lx * TS, ly * TS, TS, TS); } }
   if (cap) { const L = A, is = (x, y) => x >= 0 && x < WW && y >= 0 && y < WH && !!CAP95[WD.fg[y * WW + x]];
@@ -13919,9 +13942,9 @@ function mixStamp95(m, d, v) { const key = m + '_' + d + '_' + v; let c = MIXS95
       L.fillStyle = P[0]; L.fillRect(X, Y, TS, TS); if (!u) { L.fillStyle = P[1]; L.globalAlpha = 0.75; L.beginPath(); L.ellipse(X + (l && r ? 4 : l ? 1 : 7), Y + 0.6, l && r ? 7 : 6, 2, 0, 0, 7); L.fill(); L.globalAlpha = 1; } if (!d) { L.fillStyle = P[2]; L.fillRect(X, Y + 5.6, TS, 2.4); L.fillStyle = P[1]; L.globalAlpha = 0.35; for (let k = 0; k < 4; k++) L.fillRect(X + 0.7 + k * 2, Y + 6, 0.6, 2); L.globalAlpha = 1; }
       if (h2(x, y, 961) < 0.42) { const s = 1.2 + h2(x, y, 962) * 1.1; L.fillStyle = P[3]; L.beginPath(); L.ellipse(X + 2.6 + h2(x, y, 963) * 2.8, Y + 2.6 + h2(x, y, 964) * 1.6, s * 1.15, s, 0, 0, 7); L.fill(); } L.restore(); } } }; }
 /* vindstriper som myke buer, og løv som dreier i lufta */
-{ const _wf95 = windFxDraw; windFxDraw = function (c) { if (!HDM || NOSM93) return _wf95(c); const F = WS.wfx; if (!F) return; c.lineCap = 'round'; c.strokeStyle = '#fff';
-  for (const s of F.streaks) { const a = Math.sin(Math.PI * s.t / s.life) * 0.42; if (a <= 0.02) continue; c.globalAlpha = a; c.lineWidth = 0.8; c.beginPath(); for (let k = 0; k <= s.len; k += 4) { const yy = s.y + Math.sin(k * 0.22 + s.ph + s.t * 3) * 1.5 + (k > s.len * 0.75 ? -(k - s.len * 0.75) * 0.35 : 0); if (k) c.lineTo(s.x - s.dir * k, yy); else c.moveTo(s.x, yy); } c.stroke(); } c.globalAlpha = 1;
-  for (const l of F.leaves) { const a = l.t * 2.4 + l.ph, w = 1.7, h = 0.45 + Math.abs(Math.sin(l.t * 4 + l.ph)) * 0.65; c.fillStyle = l.c; c.beginPath(); c.ellipse(l.x, l.y, w, h, a, 0, 7); c.fill(); c.strokeStyle = l.c2; c.lineWidth = 0.3; c.beginPath(); c.moveTo(l.x - Math.cos(a) * 1.4, l.y - Math.sin(a) * 1.4); c.lineTo(l.x + Math.cos(a) * 1.9, l.y + Math.sin(a) * 1.9); c.stroke(); } }; }
+{ const _wf95 = windFxDraw; windFxDraw = function (c) { if (!HDM || NOSM93) return _wf95(c); const F = WS.wfx; if (!F) return; const inne = (x, y) => { const u = Math.floor(x / TS), v = Math.floor(y / TS); return u >= 0 && v >= 0 && u < WW && v < WH && WD.bg[v * WW + u] > 0; }; /* det blåser ikke inne */ c.lineCap = 'round'; c.strokeStyle = '#fff';
+  for (const s of F.streaks) { const a = Math.sin(Math.PI * s.t / s.life) * 0.42; if (a <= 0.02 || inne(s.x, s.y) || inne(s.x - s.dir * s.len, s.y)) continue; c.globalAlpha = a; c.lineWidth = 0.8; c.beginPath(); for (let k = 0; k <= s.len; k += 4) { const yy = s.y + Math.sin(k * 0.22 + s.ph + s.t * 3) * 1.5 + (k > s.len * 0.75 ? -(k - s.len * 0.75) * 0.35 : 0); if (k) c.lineTo(s.x - s.dir * k, yy); else c.moveTo(s.x, yy); } c.stroke(); } c.globalAlpha = 1;
+  for (const l of F.leaves) { if (inne(l.x, l.y)) continue; const a = l.t * 2.4 + l.ph, w = 1.7, h = 0.45 + Math.abs(Math.sin(l.t * 4 + l.ph)) * 0.65; c.fillStyle = l.c; c.beginPath(); c.ellipse(l.x, l.y, w, h, a, 0, 7); c.fill(); c.strokeStyle = l.c2; c.lineWidth = 0.3; c.beginPath(); c.moveTo(l.x - Math.cos(a) * 1.4, l.y - Math.sin(a) * 1.4); c.lineTo(l.x + Math.cos(a) * 1.9, l.y + Math.sin(a) * 1.9); c.stroke(); } }; }
 
 /* ---------- runde småting: korte fillRect blir ellipser mens SOFT95 er på ---------- */
 let SOFT95 = false; const DPL95 = new Map(), RGBA95 = new Map();
@@ -14156,6 +14179,26 @@ for (const [k, [st, col]] of Object.entries(ORE99)) if (TILES.some((t) => t && t
   for (const [x, y, R] of P) { if (st === 'k') { const a0 = r() * 6.3, V = Array.from({ length: 6 }, (_, i) => { const a = a0 + i * 1.047, q = R * (0.78 + r() * 0.4); return [x + Math.cos(a) * q * 1.15, y + Math.sin(a) * q * 0.9]; }), poly = (dx, dy, f) => { g.beginPath(); V.forEach(([u, v], i) => { const X = x + (u - x) * f + dx, Y = y + (v - y) * f + dy; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath(); }; g.fillStyle = 'rgba(20,18,28,.55)'; poly(0.3, 0.6, 1.22); g.fill(); g.fillStyle = cs99(C, 0.8); poly(0, 0, 1); g.fill(); g.fillStyle = cs99(C, k === 'kullmalm' ? 1.9 : 1.12); poly(-0.3, -0.4, 0.68); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.38, R * 0.24, R * 0.16, -0.5, 0, 7); g.fill(); }
     else { const h = R * 1.15, w = R * 0.85, a = (r() - 0.5) * 0.7; g.save(); g.translate(x, y); g.rotate(a); const T = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach(([u, v], i) => (i ? g.lineTo(u, v) : g.moveTo(u, v))); g.closePath(); g.fill(); }; T([[0, -h - 0.7], [w + 0.7, -h * 0.25], [w * 0.6 + 0.4, h + 0.6], [-w * 0.6 - 0.4, h + 0.6], [-w - 0.7, -h * 0.25]], 'rgba(18,16,30,.6)'); T([[0, -h], [w, -h * 0.25], [w * 0.55, h], [-w * 0.55, h], [-w, -h * 0.25]], cs99(C, 0.86)); T([[0, -h], [-w, -h * 0.25], [-w * 0.55, h], [-0.1, h * 0.9]], cs99(C, 1.15)); T([[0, -h], [w * 0.35, -h * 0.2], [0, h * 0.35], [-w * 0.4, -h * 0.2]], cs99(C.map((v) => v + 70), 1, 0.9)); g.restore(); } }
   return c; };
+
+/* ---------- v91: levende flammer på faklene (8 ferdige bilder, hver fakkel i sin egen takt) ---------- */
+const FLM91 = [];
+function flameCv91(k) { if (FLM91[k]) return FLM91[k]; const Z = 8, c = FLM91[k] = document.createElement('canvas'); c.width = 10 * Z; c.height = 13 * Z; const g = c.getContext('2d'); g.scale(Z, Z); g.translate(5, 11.4); const a = k / 8 * 6.283, sw = Math.sin(a) * 0.9, h = 1 + 0.13 * Math.sin(a * 2 + 1);
+  const F = (w, H, col, dx) => { const t = sw * H / 8 + dx; g.fillStyle = col; g.beginPath(); g.moveTo(0, 0.6); g.bezierCurveTo(-w * 1.25, 0.2, -w * 1.15, -H * 0.42, t * 0.5 - w * 0.22, -H * 0.62); g.quadraticCurveTo(t * 0.8 - w * 0.1, -H * 0.82, t, -H); g.quadraticCurveTo(t * 0.7 + w * 0.5, -H * 0.72, w * 0.72 + t * 0.3, -H * 0.42); g.bezierCurveTo(w * 1.3, -H * 0.16, w * 0.9, 0.5, 0, 0.6); g.fill(); };
+  F(2.1, 8.2 * h, 'rgba(240,80,20,.9)', 0); F(1.65, 6.4 * h, '#ff9a1f', 0.1); F(1.1, 4.4 * h, '#ffd84a', 0); F(0.6, 2.4 * h, '#fffbe0', 0); return c; }
+function flame91(c, x, y, now) { const k = (Math.floor(now / 85 + h2(x, y, 991) * 8)) & 7, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; DI0.call(c, flameCv91(k), x * TS + 4 - 3.75, y * TS + 2.4 - 8.55, 7.5, 9.75); c.imageSmoothingEnabled = sm; }
+
+/* ---------- v91: verdensbossene får krone og glød i sin egen farge ---------- */
+const TOPP91 = {}; let KRONE91 = null;
+function topp91(k) { if (TOPP91[k] != null) return TOPP91[k]; const s = spr('m_' + k), d = s.cv.getContext('2d').getImageData(0, 0, s.w, s.h).data; let y = 0; for (; y < s.h; y++) { let n = 0; for (let x = 0; x < s.w; x++) if (d[(y * s.w + x) * 4 + 3] > 40) n++; if (n > s.w * 0.22) break; } return (TOPP91[k] = y / s.h); }
+function krone91() { if (KRONE91) return KRONE91; const Z = 8, c = KRONE91 = document.createElement('canvas'); c.width = 20 * Z; c.height = 14 * Z; const g = c.getContext('2d'); g.scale(Z, Z); g.lineJoin = 'round'; const P = () => { g.beginPath(); g.moveTo(3, 12); g.lineTo(1.6, 4.4); g.lineTo(6, 7.6); g.lineTo(10, 1.8); g.lineTo(14, 7.6); g.lineTo(18.4, 4.4); g.lineTo(17, 12); g.closePath(); }; P(); g.lineWidth = 2; g.strokeStyle = '#2a1605'; g.stroke(); const q = g.createLinearGradient(0, 2, 0, 12); q.addColorStop(0, '#fff0a0'); q.addColorStop(0.5, '#ffd43b'); q.addColorStop(1, '#e8960c'); P(); g.fillStyle = q; g.fill(); g.fillStyle = 'rgba(150,80,0,.45)'; g.fillRect(3.1, 9.7, 13.8, 0.8); for (const [x, y, r, f] of [[1.8, 4, 1.1, '#fff3bf'], [10, 1.9, 1.2, '#fff3bf'], [18.2, 4, 1.1, '#fff3bf'], [10, 9, 1.35, '#e03131'], [5.8, 10, 0.9, '#1c7ed6'], [14.2, 10, 0.9, '#1c7ed6']]) { g.fillStyle = '#2a1605'; g.beginPath(); g.arc(x, y, r + 0.45, 0, 7); g.fill(); g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } return c; }
+{ const _dm91 = drawMobs; drawMobs = function (c) { const L = HDM && !NOSM93 ? WS.mobs.filter((m) => m.boss && m.B && !m.dead) : []; if (!L.length) return _dm91(c); const sm = c.imageSmoothingEnabled, t = WS.now / 1000; c.imageSmoothingEnabled = true;
+  for (const m of L) { const s = spr('m_' + m.kind), sz = m.B.sz, h = s.h * sz / s.w, R = sz * (0.95 + 0.05 * Math.sin(t * 3)), col = (m.B.col && m.B.col[0]) || '#ffd43b'; c.globalAlpha = 0.5; DI0.call(c, glowSpr('b91' + col, hx(col)), m.x + 5 - R, m.y + m.h - h / 2 - R, R * 2, R * 2); c.globalAlpha = 1; }
+  c.imageSmoothingEnabled = sm; _dm91(c); c.imageSmoothingEnabled = true;
+  for (const m of L) { if (/konge|dronning/.test(m.kind)) continue; /* har krone fra før */ const s = spr('m_' + m.kind), sz = m.B.sz, h = s.h * sz / s.w, top = m.y + m.h - h * (1 - topp91(m.kind)), w = sz * 0.46; c.globalAlpha = 1 - Math.min(1, m.fade || 0); DI0.call(c, krone91(), m.x + 5 - w / 2, top - w * 0.58 + Math.sin(t * 2.6) * 0.5, w, w * 0.7); c.globalAlpha = 1; }
+  c.imageSmoothingEnabled = sm; }; }
+/* peisen: tre flammer over veden */
+function peis91(c, X, Y, now) { const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; for (const [dx, k, z] of [[-3.6, 0, 0.95], [3.4, 3, 0.9], [0, 5, 1.3]]) DI0.call(c, flameCv91((Math.floor(now / 90) + k) & 7), X + 13 + dx - 3.75 * z, Y + 21.6 - 8.55 * z, 7.5 * z, 9.75 * z); c.imageSmoothingEnabled = sm; }
+drawObj = softly95(drawObj);
 /* =========================================================
    v90: SE HVORDAN MAN TENKER
    Etter et galt svar i pluss og minus over 10 vises en tallinje som hopper slik man regner i hodet: først til nærmeste
