@@ -1,12 +1,12 @@
 {
- "web": 88,
+ "web": 90,
  "html": "game.html",
- "size": 5380639,
- "sha256": "39a0373eb0ad512286d422a3f3b1e131c76b31ff41a197ad7a3a689c7485a655",
- "notes": "Finere grafikk overalt, trær som velter, mykere lyd, hint og øvebok",
+ "size": 5424440,
+ "sha256": "308d2af5d31e95b67b7ca4ca62a3dc1fb67e499cf776812756bbbbf39c744443",
+ "notes": "Vann og lava, malte små spill, neste mål, tallinje, trykk på ord, kister som åpner seg",
  "apk": {
   "v": 50,
   "url": "https://raw.githubusercontent.com/makeine7/blokk-ninja/main/app/Blokk-Ninja.apk",
-  "size": 3260559
+  "size": 3274345
  }
 }

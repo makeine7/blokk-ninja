@@ -8,6 +8,6 @@ Matte-, lese- og arabisk-spill med Min verden, for 2. klasse.
 
 Appen og nettsiden oppdaterer seg selv når en ny versjon legges ut her.
 
-Spill v88 · app v50
+Spill v90 · app v50
 
-Nytt: Finere grafikk overalt, trær som velter, mykere lyd, hint og øvebok
+Nytt: Vann og lava, malte små spill, neste mål, tallinje, trykk på ord, kister som åpner seg

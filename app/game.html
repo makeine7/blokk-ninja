@@ -1,5 +1,5 @@
 <!doctype html><html lang="nb"><head>
-<script>window.BN_WEBV=88;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
+<script>window.BN_WEBV=90;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
    Denne lille broen lager window.speechSynthesis og SpeechSynthesisUtterance
    oppå appens Java-bro (AndroidTTS), så spillets «les høyt» virker som i Chrome. */
 (function () {
@@ -1197,7 +1197,7 @@ body::after { animation: none !important; }
 .tile img, .tile .tglyph { animation: none !important; transform: none !important; }
 .tile:active img { transform: translateY(-3px) !important; }
 @keyframes pxbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-.card:hover .cimg img, .showcase img { animation: pxbob 1.6s steps(4, jump-none) infinite !important; }
+.card:hover .cimg img, .showcase img { animation: bob 1.1s ease-in-out infinite alternate !important; }
 .enode .eme img { animation: pxbob 1.2s steps(3, jump-none) infinite !important; }
 .bub { animation-name: floatb2 !important; } @keyframes floatb2 { 50% { transform: translateY(-8px); } }
 .hearAr, .bighear { animation: hearpulse2 1.6s ease-out infinite !important; } @keyframes hearpulse2 { 0%, 70%, 100% { transform: scale(1); } 35% { transform: scale(1.06); } }
@@ -1543,7 +1543,7 @@ h1.ttl { font-size: clamp(26px, 3.4vw, 40px); letter-spacing: .2px; text-shadow:
 .qp { background: linear-gradient(180deg, rgba(52,42,100,.94), rgba(28,21,62,.95)) !important; border-radius: 22px !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 6px 14px rgba(0,0,0,.4) !important; }
 .qp > .center:only-child { grid-column: 1 / -1; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 26px !important; font-weight: 600; }
 .minegrid { background: linear-gradient(180deg, #3a2a1c, #1b1210) !important; border-radius: 18px !important; padding: 10px !important; box-shadow: inset 0 0 0 3px rgba(255,220,160,.16), 0 8px 18px rgba(0,0,0,.5); } .mtile { background-color: transparent; border-radius: 14px !important; box-shadow: none !important; } .mtile.open { background: radial-gradient(circle at 50% 40%, #4b3a5e, #1a1228) !important; box-shadow: inset 0 3px 8px rgba(0,0,0,.6) !important; } .mtile.sel { outline: 4px solid var(--gold); outline-offset: -2px; filter: brightness(1.18); }
-.rival { border-radius: 20px !important; } .mycar { background: linear-gradient(90deg, rgba(36,28,73,0) 12%, #241c49 330px), var(--art) left 40% / 340px auto no-repeat, #241c49 !important; border-radius: 20px !important; min-height: 132px; }
+.rival { border-radius: 20px !important; } .mycar { background: linear-gradient(90deg, rgba(36,28,73,0) 60px, #241c49 225px), var(--art) left 40% / 340px auto no-repeat, #241c49 !important; border-radius: 20px !important; min-height: 132px; }
 @media (min-width: 860px) and (min-height: 520px) { .rival { min-height: 170px; } .rival b { font-size: 28px; } .rival span { font-size: 17px; } .mycar img { width: 190px !important; height: auto !important; } }
 .stage, .rainfield { border-radius: 18px !important; }
 .hud { background: rgba(20,14,46,.72) !important; border-radius: 18px !important; }
@@ -1553,12 +1553,89 @@ h1.ttl { font-size: clamp(26px, 3.4vw, 40px); letter-spacing: .2px; text-shadow:
 .hp #hpf { position: relative; z-index: 1; }
 .hp i.hpg { position: absolute; left: 0; top: 0; bottom: 0; background: #fff3f3; box-shadow: none; opacity: .9; transition: width .45s cubic-bezier(.4,0,.2,1) .28s; animation: none; }
 /* v88: hint-knappen og tipset */
+.qhead .hint97 + .hbtn { margin-left: 0; }
 .qhead .hbtn.hint97 { margin-left: auto; margin-right: 10px; color: #3b2a00; background: linear-gradient(#ffe066, #f0b429); }
 .hint97:disabled { opacity: .35; }
 .sbox .hint97 { display: none; }
 .rev97 { color: var(--gold) !important; }
 .tip97 { display: inline-block; max-width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 8px 14px; border-radius: 14px; background: rgba(255,212,59,.13); border: 2px solid rgba(255,212,59,.45); color: #ffe9a0; font-size: 17px; font-weight: 600; line-height: 1.3; text-align: left; animation: ansIn .3s; }
 .ans.gone97 { opacity: .16; transform: scale(.94); filter: grayscale(1); pointer-events: none; transition: opacity .25s, transform .25s; }
+
+/* v89: innholdet i vinduene bruker hele bredden (før ble rutenettene en smal stripe midt i) */
+.modal > .bagm, .modal > .morelist, .modal > .landopts, .modal > .gradegrid, .modal > .calgrid, .modal > .xcal, .modal > .bplist, .modal > .dayrows, .modal > .goalrows, .modal > .ropts, .modal > .hlist, .modal > .wklist, .modal > .spgrid { align-self: stretch; width: 100%; box-sizing: border-box; }
+.morelist { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }
+.modal:has(> .morelist) { width: min(720px, 100%); }
+/* malte scener bak innholdet */
+.har98 { position: relative; isolation: isolate; overflow: hidden; }
+.sc98 { position: absolute; inset: 0; width: 100% !important; height: 100% !important; z-index: -1; border-radius: inherit; pointer-events: none; }
+.hopline.har98 { border-radius: 24px; box-shadow: 0 0 0 4px var(--ink0), 0 10px 24px rgba(0,0,0,.4); padding-left: 18px; padding-right: 18px; padding-bottom: 34px; }
+.hopline.har98 .htile { box-shadow: inset 0 3px 0 rgba(255,255,255,.8), inset 0 -8px 0 rgba(40,30,80,.28), 0 6px 0 #4b5468, 0 12px 14px rgba(0,0,0,.35); }
+/* Slå slimen: jordhull med kant og gress foran */
+.whack .wgrid.har98 { background: none !important; padding: 34px 22px 22px; }
+.har98 .hole { background: radial-gradient(ellipse 45% 13% at 50% 84%, #120904 0 70%, #2b1809 88%, #5d3a1c 96%, rgba(93,58,28,0) 100%); }
+.har98 .dirt { left: 1%; right: 1%; height: 19%; border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%; background: linear-gradient(180deg, #a8703c, #7a4a22 45%, #4f8f35 88%); box-shadow: inset 0 5px 0 rgba(255,214,150,.35), 0 3px 0 rgba(20,60,20,.35); }
+@media (min-width: 860px) and (min-height: 520px) and (orientation: landscape) { .whack .wgrid { width: min(100%, calc((100dvh - 250px) * 1.86)); column-gap: 20px; } .whack .hole { aspect-ratio: 1 / .74; } .whack .wslime { left: 25%; right: 25%; } .whack .wsign { min-width: 100%; font-size: 30px; } }
+/* rivalene i Billøp har bil og fartsstriper */
+.rival { position: relative; overflow: hidden; }
+.rival .rbil { position: absolute; right: 10px; bottom: 8px; width: 42% !important; max-width: 170px; height: auto !important; transform: scaleX(1); filter: drop-shadow(0 6px 5px rgba(0,0,0,.35)); }
+.rival[data-r="lett"] .rbil { filter: hue-rotate(205deg) saturate(1.1) drop-shadow(0 6px 5px rgba(0,0,0,.35)); } .rival[data-r="middels"] .rbil { filter: hue-rotate(110deg) saturate(1.5) brightness(1.25) drop-shadow(0 6px 5px rgba(0,0,0,.35)); } .rival[data-r="rask"] .rbil { filter: hue-rotate(35deg) drop-shadow(0 6px 5px rgba(0,0,0,.35)); }
+.rival .fart { position: absolute; right: 0; bottom: 0; width: 70%; height: 74px; opacity: .3; background: repeating-linear-gradient(180deg, transparent 0 9px, #fff 9px 11px, transparent 11px 20px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, transparent); }
+.rival > b, .rival > span { position: relative; z-index: 1; }
+/* Bokstav-eventyret: hele veien på én skjerm */
+@media (min-width: 860px) and (min-height: 520px) and (orientation: landscape) {
+  .epath { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px 0; padding: 44px 40px 8px; justify-items: center; }
+  .epath .erow { transform: none !important; margin: 0 !important; left: auto !important; }
+  .epath .erow:nth-of-type(14n+8) { grid-column: 7; } .epath .erow:nth-of-type(14n+9) { grid-column: 6; } .epath .erow:nth-of-type(14n+10) { grid-column: 5; } .epath .erow:nth-of-type(14n+11) { grid-column: 4; } .epath .erow:nth-of-type(14n+12) { grid-column: 3; } .epath .erow:nth-of-type(14n+13) { grid-column: 2; } .epath .erow:nth-of-type(14n+14) { grid-column: 1; }
+  .epath .erow:nth-of-type(n+1):nth-of-type(-n+7) { grid-row: 1; } .epath .erow:nth-of-type(n+8):nth-of-type(-n+14) { grid-row: 2; } .epath .erow:nth-of-type(n+15):nth-of-type(-n+21) { grid-row: 3; } .epath .erow:nth-of-type(n+22) { grid-row: 4; }
+  .epath .erow::before, .epath .erow::after { display: none !important; }
+  .epath .enode { width: 74px; height: 74px; } .epath .enode b { font-size: 42px; } .epath .enode b:not(.ar) { font-size: 28px; } .epath .elbl { margin: 9px 0 0; line-height: 1.35; font-size: 14px; background: rgba(16,10,40,.7); border-radius: 99px; padding: 1px 10px; }
+  .enode .eme { left: 50%; top: -44px; transform: translateX(-50%); z-index: 3; }
+}
+.sti98 { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; } .sti98 path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .erow { z-index: 1; }
+.bagtabs { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+/* julekalenderen: lukene er pakker med bånd og en rund lapp med tallet */
+.xcal { background: radial-gradient(circle at 12% 8%, rgba(255,255,255,.14) 0 3px, transparent 4px), radial-gradient(circle at 72% 30%, rgba(255,255,255,.12) 0 3px, transparent 4px), radial-gradient(circle at 38% 78%, rgba(255,255,255,.12) 0 3px, transparent 4px), linear-gradient(#1f5a41, #12392a) !important; border-radius: 20px !important; gap: 12px !important; }
+.xcal .xdoor { border-radius: 16px; border-color: rgba(18,12,44,.85); font-size: 1.45em; }
+.xcal .xdoor:not(.open) { background-image: radial-gradient(circle at 50% 50%, #1d1440 0 27%, #fff6d6 28% 32%, transparent 33%), linear-gradient(90deg, transparent 43%, #ffe9a0 43% 45%, #ffd43b 45% 55%, #f0b429 55% 57%, transparent 57%), linear-gradient(180deg, transparent 43%, #ffe9a0 43% 45%, #ffd43b 45% 55%, #f0b429 55% 57%, transparent 57%), linear-gradient(160deg, rgba(255,255,255,.28), transparent 45%, rgba(0,0,0,.2)); }
+.xcal .xdoor:not(.open)::before, .xcal .xdoor:not(.open)::after { content: ""; position: absolute; top: -9px; left: 50%; width: 21%; height: 17%; border: 4px solid #ffd43b; border-radius: 60% 40% 50% 50%; transform: translateX(-104%) rotate(18deg); filter: drop-shadow(0 2px 0 rgba(18,12,44,.6)); }
+.xcal .xdoor:not(.open)::after { border-radius: 40% 60% 50% 50%; transform: translateX(4%) rotate(-18deg); }
+.xcal .xdoor.open { background: radial-gradient(circle at 50% 35%, #fffbe6, #ffe8a3) !important; }
+/* v90: tallinja i forklaringen */
+.tl100 { display: block; width: 100%; max-width: 460px; height: auto; margin: 2px auto; cursor: pointer; font-family: var(--pix); font-weight: 700; }
+.tl100 text { text-anchor: middle; } .tl100 .t { font-size: 20px; fill: #6a5f96; } .tl100 .a { font-size: 25px; fill: #1d1540; } .tl100 .s { font-size: 31px; fill: #2b8a3e; } .tl100 .n { font-size: 28px; paint-order: stroke; stroke: #2a1f52; stroke-width: 6px; stroke-linejoin: round; }
+/* knappene ligger øverst til høyre på arket, så de alltid synes */
+.explain { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; } .explain > * { grid-column: 1 / -1; } .explain > .rs { grid-column: 1; grid-row: 1; } .explain > .row { grid-column: 2; grid-row: 1; margin: 0; flex-wrap: nowrap; gap: 8px; }
+@media (max-width: 480px) { .explain > .row { grid-column: 1 / -1; grid-row: auto; justify-content: flex-end; } }
+.tl100 .h { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: tlh .6s ease-in-out forwards; } .tl100 .p { opacity: 0; animation: tlp .3s ease-out forwards; }
+@keyframes tlh { to { stroke-dashoffset: 0; } } @keyframes tlp { to { opacity: 1; } }
+.explain .qvis:has(.tl100) { display: block; width: 100%; }
+/* v90: neste mål i Min verden */
+.wgoal { position: absolute; left: 10px; top: 150px; z-index: 2; display: flex; align-items: center; gap: 7px; max-width: 260px; min-height: 32px; padding: 5px 11px 7px 8px; border: 0; border-radius: 12px; overflow: hidden; background: rgba(16,11,38,.74); color: #fff; font: 600 14px/1.2 var(--pix); text-align: left; cursor: pointer; }
+.wgoal i { font-style: normal; font-size: 16px; } .wgoal b { color: var(--gold); white-space: nowrap; } .wgoal u { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--gold); transition: width .4s; }
+.wgoal.ny { animation: ansIn .5s; } .wgoal.hopp { animation: bump .35s; } .wgoal.klar { background: #2b8a3e; }
+.mal101 { align-self: stretch; max-height: 52dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; text-align: left; }
+.mal101 > div { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.06); } .mal101 .d { opacity: .5; } .mal101 .n { background: rgba(255,212,59,.14); box-shadow: inset 0 0 0 2px var(--gold); }
+.mal101 i { font-style: normal; font-size: 20px; width: 26px; text-align: center; } .mal101 span { flex: 1; } .mal101 small { display: block; color: #ffe9a0; font-size: 14px; } .mal101 em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; } .mal101 strong { color: var(--gold); min-width: 44px; text-align: right; }
+@media (max-height: 460px) { .wgoal { max-width: 200px; font-size: 12px; min-height: 26px; padding: 3px 8px 5px 6px; } }
+/* v90: lesetekst med tydelige bokstaver */
+.rtext, .rsent { font-family: var(--pix); font-weight: 500; letter-spacing: .015em; word-spacing: .14em; color: #241a10; background: #fffbea; border: 0; box-shadow: inset 0 0 0 3px #efe2b4, 0 8px 20px rgba(0,0,0,.35); }
+.rtext { font-size: clamp(22px, 2.9vw, 34px); line-height: 1.65; padding: 22px 28px; text-align: left; }
+.ord102 span { cursor: pointer; border-radius: 8px; padding: 0 3px; margin: 0 -3px; transition: background .15s; } .ord102 span.hor { background: #ffd43b; }
+.tips102 { margin: 10px 0 0; font-size: 16px; color: var(--muted); }
+/* tre svar står på én rad */
+@media (min-width: 700px) { .play .qp:not(.inmodal) .answers.three { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 860px) and (min-height: 520px) { .bubbles { max-width: 760px; gap: 24px; } .bub .ar { font-size: 70px; } }
+@media (min-width: 860px) and (min-height: 520px) { .play .answers.three .ans:has(small) { font-size: 52px; line-height: 1.05; } .play .answers.three .ans small { display: block; font-size: 16px; margin-top: 6px; } }
+/* v90: kister og gaver */
+.chestbox.apen96 { position: relative; display: inline-block; animation: k96r .55s ease-in 1; } .chestbox.apen96 img { display: block; position: relative; z-index: 2; }
+.apen96 .bunn96 { clip-path: inset(43% -10% -10% -10%); } .apen96 .lokk96 { position: absolute !important; left: 0; top: 0; z-index: 3 !important; clip-path: inset(-10% -10% 57% -10%); transform-origin: 12% 43%; animation: k96l .4s cubic-bezier(.2,1.5,.4,1) .56s forwards; }
+.apen96 .lys96 { position: absolute; left: 50%; top: 42%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: radial-gradient(circle, #fffbe0, #ffe066 45%, rgba(255,212,59,0) 70%); opacity: 0; z-index: 1; animation: k96g .5s ease-out .56s forwards; }
+@keyframes k96r { 0%, 100% { transform: none; } 15% { transform: rotate(-4deg) scale(1.02); } 30% { transform: rotate(4deg) scale(1.03); } 45% { transform: rotate(-6deg) scale(1.05); } 60% { transform: rotate(6deg) scale(1.06); } 80% { transform: scale(1.12, .84); } }
+@keyframes k96l { to { transform: translateY(-30%) rotate(-24deg); } } @keyframes k96g { to { opacity: 1; transform: scale(26); } }
+.modal .showcase { position: relative; isolation: isolate; overflow: visible; } .modal .showcase > img { position: relative; z-index: 2; animation: g96 .6s cubic-bezier(.2,1.5,.4,1) both; }
+.modal .showcase::before { content: ""; position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px; z-index: 0; border-radius: 50%; background: repeating-conic-gradient(var(--rc, #ffd43b) 0 11deg, transparent 11deg 30deg); opacity: .32; -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 66%); mask-image: radial-gradient(circle, #000 15%, transparent 66%); animation: spin 18s linear infinite; pointer-events: none; }
+.modal:has(.showcase) { overflow: hidden; } .modal:has(.showcase) > * { position: relative; z-index: 1; } .modal:has(.showcase) > .showcase { z-index: 0; }
+@keyframes g96 { from { transform: translateY(60px) scale(.2) rotate(-20deg); opacity: 0; } }
 .ov { z-index: 2; }
 </style>
 <div id="app">
@@ -3748,7 +3825,7 @@ function screenRaceMenu() {
   setScreen('racemenu', `<div class="wrap"><h1 class="ttl">${PLAY_SUBJ === 'arabisk' ? 'Bokstavløp' : 'Billøp'}</h1><p class="sub">Hvert riktige svar gir bilen din fart. Kom først i mål!</p>
     <div class="mycar">${img('c_' + car.id, '', 8)}<div style="flex:1;min-width:200px"><b style="font-family:var(--pix);font-size:22px">${car.n}</b><div class="bars" style="margin-top:6px">${statBar('Fart', 13 - car.steps, 5)}</div>
       <p class="sub" style="margin:8px 0 0">Trenger ${car.steps} riktige svar for å komme i mål.${car.nitro ? ' Har nitro!' : ''}${car.gun ? ' Kan skyte på rivalen!' : ''}</p></div><button class="btn gold" id="chg">Bytt bil</button></div>
-    <div class="racemenu">${RIVALS.map((r) => `<button class="rival" data-r="${r.id}" style="--rc:${r.col}"><b>${r.n}</b><span>${r.d}</span><span class="rw">Premie: ${img('coin', '', 4)} ${r.reward}</span></button>`).join('')}</div></div>`);
+    <div class="racemenu">${RIVALS.map((r) => `<button class="rival" data-r="${r.id}" style="--rc:${r.col}"><b>${r.n}</b><span>${r.d}</span><span class="rw">Premie: ${img('coin', '', 4)} ${r.reward}</span><i class="fart"></i>${img('c_rival', 'rbil', 8)}</button>`).join('')}</div></div>`);
   $('#chg').onclick = () => { SFX.click(); go('shop', 'car'); };
   $$('.rival').forEach((b) => (b.onclick = () => { SFX.click(); go('race', b.dataset.r); }));
 }
@@ -13882,11 +13959,16 @@ const TER95 = TILES.map((t) => !!(t && t.s && !t.see && !t.door && !t.obj && (t.
 const nat95 = (x, y) => { if (x < 0 || x >= WW || y < 0 || y >= WH) return false; return TER95[WD.fg[y * WW + x]]; };
 /* hjørnebiten mellom hjørnet (x,y) og buen: sx, sy = retningen inn i ruta */
 function corner95(c, x, y, sx, sy, r) { c.beginPath(); c.moveTo(x - sx * 0.6, y - sy * 0.6); c.lineTo(x + sx * r, y - sy * 0.6); c.lineTo(x + sx * r, y); c.quadraticCurveTo(x + sx * r * 0.12, y + sy * r * 0.12, x, y + sy * r); c.lineTo(x - sx * 0.6, y + sy * r); c.closePath(); }
+const MIX95 = TILES.map((t, i) => (!TER95[i] || t.k === 'slim' || /gress/.test(t.k) ? 0 : /malm$/.test(t.k) ? TI.stein : i)), MIXS95 = {}; /* malm regnes som stein */
+/* nabostein m som stikker inn i ruta fra side d (0 venstre, 1 over, 2 høyre, 3 under) med bølgete kant */
+function mixStamp95(m, d, v) { const key = m + '_' + d + '_' + v; let c = MIXS95[key]; if (c) return c; const Z = 6; c = MIXS95[key] = document.createElement('canvas'); c.width = c.height = TS * Z; const g = c.getContext('2d'), r = srand(m * 31 + d * 7 + v * 131 + 5); r(); g.scale(Z, Z); g.imageSmoothingEnabled = true; DI0.call(g, btex(TILES[m].tex).cv, 0, 0, TS, TS); g.globalCompositeOperation = 'destination-in'; g.translate(TS / 2, TS / 2); g.rotate(d * Math.PI / 2); g.translate(-TS / 2, -TS / 2); g.beginPath(); g.moveTo(-0.5, -0.5); g.lineTo(0.6, -0.5); let y = 0; while (y < TS) { const h = 1.6 + r() * 1.5, e = 1.2 + r() * 2.1, y2 = Math.min(TS + 0.5, y + h); g.quadraticCurveTo(e * 1.5, (y + y2) / 2, 0.6, y2); y = y2; } g.lineTo(-0.5, TS + 0.5); g.closePath(); g.fill(); return c; }
 { const _cb95b = chunkBuild; chunkBuild = function (ch, cx, cy) { _cb95b(ch, cx, cy); if (!HDM || NOSM93 || !ch.ax || ch.ax.__hd !== 2) return; const X0 = cx * CHK, Y0 = cy * CHK, A = ch.ax, B = ch.bx, pow = CH_POW(); let cap = 0;
   for (let ly = 0; ly < CHK; ly++) for (let lx = 0; lx < CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (x >= WW || y >= WH) continue; const i = y * WW + x, f = WD.fg[i], X = lx * TS, Y = ly * TS; if (CAP95[f]) { cap = 1; continue; }
     if (nat95(x, y)) { if (pow.includes(f)) continue; let wall = 0; for (const sy of [-1, 1]) for (const sx of [-1, 1]) { if (solid95(x + sx, y) || solid95(x, y + sy) || solid95(x + sx, y + sy) || x + sx < 0 || x + sx >= WW || !dry95(x + sx, y) || !dry95(x, y + sy)) continue; if (!wall && WD.bg[i]) { wall = 1; A.drawImage(btexDark(TILES[WD.bg[i]].tex), X, Y); ch.ea = 0; }
         const px = sx < 0 ? X : X + TS, py = sy < 0 ? Y : Y + TS, r = sy < 0 ? 3.4 : 2.8; B.globalCompositeOperation = 'destination-out'; B.fillStyle = '#000'; corner95(B, px, py, -sx, -sy, r); B.fill(); B.globalCompositeOperation = 'source-over'; B.strokeStyle = sy < 0 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.4)'; B.lineWidth = 0.7; B.beginPath(); B.moveTo(px - sx * r, py); B.quadraticCurveTo(px - sx * r * 0.12, py - sy * r * 0.12, px, py - sy * r); B.stroke(); } }
     else if (!solid95(x, y) && !WD.lq[i]) { for (const sy of [1, -1]) for (const sx of [-1, 1]) { if (!nat95(x + sx, y) || !nat95(x, y + sy) || y + sy < 0 || y + sy >= WH) continue; const tx = WD.fg[(y + sy) * WW + x], ts = TILES[WD.fg[y * WW + x + sx]].tex; if (pow.includes(tx) || pow.includes(WD.fg[y * WW + x + sx])) continue; const px = sx < 0 ? X : X + TS, py = sy < 0 ? Y : Y + TS; B.save(); corner95(B, px, py, -sx, -sy, 3); B.clip(); B.drawImage(btex(sy > 0 ? TILES[tx].tex : ts).cv, X, sy > 0 ? Y + (sx ? 5 : 0) : Y); B.restore(); ch.eb = 0; } } }
+  /* ujevn overgang der to ulike bergarter møtes (ikke gress, det har egen kant) */
+  for (let ly = 0; ly < CHK; ly++) for (let lx = 0; lx < CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (x >= WW || y >= WH) continue; const f = MIX95[WD.fg[y * WW + x]]; if (!f) continue; for (let d = 0; d < 4; d++) { const nx = x + (d === 0 ? -1 : d === 2 ? 1 : 0), ny = y + (d === 1 ? -1 : d === 3 ? 1 : 0); if (nx < 0 || ny < 0 || nx >= WW || ny >= WH) continue; const m = MIX95[WD.fg[ny * WW + nx]]; if (m > f) DI0.call(B, mixStamp95(m, d, Math.floor(h2(x, y, 971 + d) * 3)), lx * TS, ly * TS, TS, TS); } }
   if (cap) { const L = A, is = (x, y) => x >= 0 && x < WW && y >= 0 && y < WH && !!CAP95[WD.fg[y * WW + x]];
     for (let ly = 0; ly < CHK; ly++) for (let lx = 0; lx < CHK; lx++) { const x = X0 + lx, y = Y0 + ly; if (x >= WW || y >= WH) continue; const P = CAP95[WD.fg[y * WW + x]]; if (!P) continue; const X = lx * TS, Y = ly * TS, l = is(x - 1, y), r = is(x + 1, y), u = is(x, y - 1), d = is(x, y + 1), R = (a, b, q) => (!a && !b ? q : 0); L.clearRect(X, Y, TS, TS); const bg = WD.bg[y * WW + x]; if (bg) L.drawImage(btexDark(TILES[bg].tex), X, Y); L.save(); L.beginPath(); L.roundRect(X, Y, TS, TS, [R(l, u, 7), R(r, u, 7), R(r, d, 3), R(l, d, 3)]); L.clip();
       L.fillStyle = P[0]; L.fillRect(X, Y, TS, TS); if (!u) { L.fillStyle = P[1]; L.globalAlpha = 0.75; L.beginPath(); L.ellipse(X + (l && r ? 4 : l ? 1 : 7), Y + 0.6, l && r ? 7 : 6, 2, 0, 0, 7); L.fill(); L.globalAlpha = 1; } if (!d) { L.fillStyle = P[2]; L.fillRect(X, Y + 5.6, TS, 2.4); L.fillStyle = P[1]; L.globalAlpha = 0.35; for (let k = 0; k < 4; k++) L.fillRect(X + 0.7 + k * 2, Y + 6, 0.6, 2); L.globalAlpha = 1; }
@@ -13996,6 +14078,9 @@ function tick96(dt) { const p = WD.pl, S = WS.s96 || (WS.s96 = { g: true, f: p.f
   if (p.ground && p.face !== S.f && Math.abs(p.vx) > 38) ov96(puffs96(heroMid(p) - p.face * 3, p.y + p.h - 0.5, 3, { up: 1, w: 4, sp: 14, vx: -p.face * 14, r: 1.7, a: 0.45, c: DUST96(under96(p)) }));
   const i = Math.floor((p.y + p.h - 3) / TS) * WW + Math.floor(heroMid(p) / TS), wet = WD.lq[i] >= 3 && WD.lt[i] === 1; if (wet !== S.w) { if (Math.abs(p.vy) > 70) { SCENE.burst(heroMid(p), p.y + p.h - 3, wet ? 16 : 8, ['#e7f5ff', '#a5d8ff', '#74c0fc'], { sp: 0.045, up: wet ? 0.07 : 0.04, g: 0.0003, life: 520 }); if (wet) { noise(0.2, 0.12, 1300, 0, 'bandpass'); tone(300, 0.14, 'sine', 0.06, 130); } } S.w = wet; } S.g = p.ground; S.f = p.face; }
 { const _dc96 = drawCritters; drawCritters = function (c, glow) { const r = _dc96(c, glow); if (!glow && WS && WD && HDM) { try { if (!SCENE.dot96) SCENE.dot96 = (c2, p, s) => el95(c2, p.c, p.x - s * 0.58, p.y - s * 0.58, s * 1.16, s * 1.16); const n = WS.now, dt = clamp((n - (WS.t96 || n)) / 1000, 0, 0.05); WS.t96 = n; if (dt) tick96(dt); const L = WS.ov96; if (L && L.length) { for (const f of L.slice()) { f.t += dt; if (f.t < f.T) f.draw(c); } c.globalAlpha = 1; WS.ov96 = WS.ov96.filter((f) => f.t < f.T); } } catch (e) { WS.ov96 = []; console.error(e); } } return r; }; }
+
+/* ---------- v90: kister som åpner seg på ordentlig: lokket spretter opp, lyset strømmer ut, og gaven stiger fram ---------- */
+document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.chestbox'); if (!b || b.classList.contains('apen96') || RM96) return; const im = b.querySelector('img'); if (!im) return; b.classList.remove('shake'); b.classList.add('apen96'); const lid = im.cloneNode(), g = document.createElement('i'); lid.classList.add('lokk96'); lid.alt = ''; g.className = 'lys96'; im.classList.add('bunn96'); b.append(g, lid); setTimeout(() => { if (!b.isConnected) return; const r = b.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height * 0.45, 16, ['#ffd43b', '#fff3bf', '#ffe066']); }, 620); }, true);
 /* =========================================================
    v88: LÆRINGEN – ØVEBOKA, SMARTERE VALG AV OPPGAVER OG HINT
    1. Øveboka: en oppgave man bommer på kommer tilbake senere: neste dag, så etter 3, 7 og 16 dager. Klarer man den hver gang,
@@ -14050,6 +14135,134 @@ function say97(t) { try { say(t); } catch (e) {} }
 
 /* ---------- ukeoversikten for voksne ---------- */
 { const _wh97 = weekHTML; weekHTML = function () { let h = _wh97(); try { const B = rvList(), n = B.length, l = st.stats.learned || 0; if (n || l) h = h.replace(/<\/div>\s*$/, `<b>Øveboka</b><p>${n} oppgave${n === 1 ? '' : 'r'} kommer tilbake for øving${l ? `, og ${l} er lært` : ''}. En oppgave han bommer på, eller bruker hint på, kommer igjen neste dag og så etter 3, 7 og 16 dager.</p></div>`); } catch (e) {} return h; }; }
+/* =========================================================
+   v89: MALTE SCENER I DE SMÅ SPILLENE
+   - Tallhopp, Slå slimen og Billøp-menyen var knapper på en mørk flate. Nå står de i et landskap.
+   - Bokstav-eventyret: på brede skjermer vises hele veien (4 rader × 7 bokstaver) med en sti mellom stoppene.
+   Landskapene males én gang på et eget lerret bak innholdet (.sc98), så de koster ingenting mens man spiller.
+   ========================================================= */
+/* legger et malt landskap bak innholdet i el. U = høyden i scenens enheter (bakken ligger 28 enheter over bunnen) */
+function scene98(el, ai, U, paint) { if (!el || NOSM93) return; let tries = 0; const go98 = () => { if (!el.isConnected) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const S = Math.min(4, h / U * Math.min(1.5, devicePixelRatio || 1)), A = AREAS[ai]; let b = null; try { b = makeBG93(Math.ceil(w / h * U), U, S, A); } catch (e) { console.error(e); return; } if (!b) { if (++tries < 40) setTimeout(go98, 150); return; }
+    const g = b.getContext('2d'), f = { W: Math.ceil(w / h * U), H: U, ctx: g, S }; try { clouds93(f, A.a93 || AR93[0], 4); } catch (e) {} g.setTransform(1, 0, 0, 1, 0, 0); DI0.call(g, b.land, 0, 0); g.setTransform(S, 0, 0, S, 0, 0); if (paint) paint(g, f.W, U); b.land.width = 0; b.className = 'sc98'; const old = $('.sc98', el); if (old) old.remove(); el.prepend(b); el.classList.add('har98'); }; go98(); }
+/* gresslette sett litt ovenfra, med striper, tuer, blomster og steiner */
+function meadow98(g, W, H, y0) { const r = srand(77), q = g.createLinearGradient(0, y0, 0, H); q.addColorStop(0, '#9be05f'); q.addColorStop(0.45, '#67bf45'); q.addColorStop(1, '#37873a'); g.fillStyle = q; g.beginPath(); g.moveTo(0, H); g.lineTo(0, y0 + 2); for (let x = 0; x <= W + 4; x += 4) g.lineTo(x, y0 + Math.sin(x * 0.05) * 1.6 + Math.sin(x * 0.017 + 2) * 2.2); g.lineTo(W + 4, H); g.fill();
+  g.save(); g.clip(); for (let i = 0; i < 9; i++) { const y = y0 + 6 + Math.pow(i / 9, 1.3) * (H - y0); g.fillStyle = i % 2 ? 'rgba(255,255,255,.055)' : 'rgba(0,60,20,.06)'; g.beginPath(); g.ellipse(W * (0.3 + r() * 0.4), y + 8, W * 0.8, 4 + i * 1.5, 0, 0, 7); g.fill(); }
+  g.lineCap = 'round'; for (let i = 0; i < W * 1.4; i++) { const x = r() * W, y = y0 + 3 + r() * (H - y0 - 4), k = 0.6 + (y - y0) / (H - y0) * 0.8; g.strokeStyle = r() < 0.5 ? 'rgba(35,110,45,.55)' : 'rgba(190,245,130,.6)'; g.lineWidth = 0.55 * k; g.beginPath(); for (const d of [-1.2, 0, 1.2]) { g.moveTo(x + d * 0.4 * k, y); g.quadraticCurveTo(x + d * 0.6 * k, y - 1.4 * k, x + d * k, y - 2.4 * k); } g.stroke(); }
+  for (let i = 0; i < W / 3.2; i++) { const x = r() * W, y = y0 + 4 + r() * (H - y0 - 6), k = 0.7 + (y - y0) / (H - y0) * 0.7, c = ['#ffffff', '#ffe066', '#ffa8d8', '#c0a5ff'][(r() * 4) | 0]; g.fillStyle = c; for (let a = 0; a < 5; a++) { g.beginPath(); g.arc(x + Math.cos(a * 1.257) * 0.75 * k, y + Math.sin(a * 1.257) * 0.6 * k, 0.55 * k, 0, 7); g.fill(); } g.fillStyle = c === '#ffe066' ? '#f08c00' : '#ffd43b'; g.beginPath(); g.arc(x, y, 0.45 * k, 0, 7); g.fill(); } g.restore(); }
+
+/* stien i Bokstav-eventyret */
+function path98() { const P = $('.epath'); if (!P) return; const N = $$('.enode', P), old = $('.sti98', P); if (old) old.remove(); if (getComputedStyle(P).display !== 'grid' || N.length < 2) return; const R = P.getBoundingClientRect(), pt = N.map((n) => { const r = n.getBoundingClientRect(); return [r.left - R.left + n.offsetWidth / 2, r.top - R.top + n.offsetHeight / 2]; });
+  let done = N.findIndex((n) => !n.classList.contains('got')); if (done < 0) done = N.length - 1; const seg = (a, b) => { let d = ''; for (let i = a; i <= b; i++) { const [x, y] = pt[i]; if (i === a) d += `M${x} ${y}`; else { const [u, v] = pt[i - 1]; if (Math.abs(v - y) > 60) { const s = x > R.width / 2 ? 1 : -1; d += ` C${u + s * 96} ${v} ${x + s * 96} ${y} ${x} ${y}`; } else d += ` Q${(u + x) / 2} ${(v + y) / 2 + (i % 2 ? 16 : -16)} ${x} ${y}`; } } return d; };
+  P.insertAdjacentHTML('afterbegin', `<svg class="sti98" width="${R.width}" height="${R.height}" aria-hidden="true"><path d="${seg(0, N.length - 1)}" stroke="#120c2c" stroke-width="30" opacity=".55"/><path d="${seg(0, N.length - 1)}" stroke="#5a4f8c" stroke-width="22"/><path d="${seg(0, N.length - 1)}" stroke="#8d82c4" stroke-width="4" stroke-dasharray="2 18"/>${done > 0 ? `<path d="${seg(0, done)}" stroke="#f0a92b" stroke-width="22"/><path d="${seg(0, done)}" stroke="#ffe9a0" stroke-width="4" stroke-dasharray="2 18"/>` : ''}</svg>`); }
+
+{ const _ss98 = setScreen; setScreen = function (name, html) { const r = _ss98(name, html); try {
+    if (name === 'hop') scene98($('.hopline'), 0, 96);
+    else if (name === 'whack') scene98($('.wgrid'), 0, 150, (g, W, H) => meadow98(g, W, H, H * 0.17));
+    else if (name === 'eventyr') { requestAnimationFrame(path98); setTimeout(path98, 700); } } catch (e) { console.error(e); } return r; }; }
+let rs98 = 0; addEventListener('resize', () => { clearTimeout(rs98); rs98 = setTimeout(() => { path98(); if (CUR === 'hop') scene98($('.hopline'), 0, 96); else if (CUR === 'whack') scene98($('.wgrid'), 0, 150, (g, W, H) => meadow98(g, W, H, H * 0.17)); }, 250); });
+/* =========================================================
+   v89: VANN OG LAVA I MIN VERDEN
+   Før: hver rute for seg, fire faste blåfarger (striper) og små firkanter som «bølger».
+   Nå: overflaten er én sammenhengende kurve som bølger, vannet blir jevnt mørkere nedover, og lavaen er en
+   seig, glødende masse som siger. Naboruter i samme rad slås sammen, så det er færre tegneoperasjoner enn før.
+   Fargene nedover ligger ferdig i en smal bildestripe (DYP99), og lavaen i et mønster som gjentas.
+   ========================================================= */
+let DYP99 = null, LAVA99 = null;
+function dyp99() { if (DYP99) return DYP99; const mk = (st) => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256); for (const [k, col] of st) q.addColorStop(k, col); g.fillStyle = q; g.fillRect(0, 0, 4, 256); return c; };
+  return (DYP99 = { v: mk([[0, 'rgba(70,160,240,.50)'], [0.14, 'rgba(44,124,222,.62)'], [0.45, 'rgba(24,82,180,.76)'], [1, 'rgba(10,38,104,.90)']]), l: mk([[0, 'rgba(255,190,60,.30)'], [0.12, 'rgba(255,120,20,.06)'], [0.4, 'rgba(120,16,0,.22)'], [1, 'rgba(60,4,0,.55)']]) }); }
+function lava99() { const S = Math.min(2, (SCENE && SCENE.S) || 1); if (LAVA99 && LAVA99.S === S) return LAVA99; const N = 80, c = document.createElement('canvas'); c.width = c.height = N * S; const g = c.getContext('2d'), r = srand(99); g.scale(S, S); g.fillStyle = '#ef5a10'; g.fillRect(0, 0, N, N);
+  for (const [n, R0, R1, col, a] of [[16, 9, 17, '#d33b08', 0.55], [18, 5, 11, '#ff7d1f', 0.6], [15, 3, 7, '#ffab35', 0.55], [16, 1.2, 3, '#ffe07a', 0.7]]) for (let i = 0; i < n; i++) { const x = r() * N, y = r() * N, R = R0 + r() * (R1 - R0), an = (r() - 0.5) * 0.6; g.globalAlpha = a; g.fillStyle = col; for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.beginPath(); g.ellipse(x + dx, y + dy, R, R * 0.42, an, 0, 7); g.fill(); } }
+  const p = SCENE.ctx.createPattern(c, 'repeat'); return (LAVA99 = { S, p, N, ok: !!(p && p.setTransform && typeof DOMMatrix !== 'undefined') }); }
+{ const _wl99 = wDrawLiquids; wDrawLiquids = function (c, x0, x1, y0, y1, now) { if (!HDM || NOSM93) return _wl99(c, x0, x1, y0, y1, now); const lq = WD.lq, lt = WD.lt, t = now / 1000, D = dyp99(), n = x1 - x0 + 1, dep = new Uint8Array(n); let any = false, lav = null;
+  /* hvor dypt øverste synlige rad ligger under overflaten */
+  if (y0 > 0) for (let k = 0; k < n; k++) { const x = x0 + k, ty = lt[y0 * WW + x]; let d = 0, y = y0 - 1; while (y >= 0 && d < 30 && lq[y * WW + x] && lt[y * WW + x] === ty) { d++; y--; } dep[k] = d; }
+  const fillLava = (X, Y, w, h) => { if (!lav) { lav = lava99(); if (lav.ok) lav.p.setTransform(new DOMMatrix([1 / lav.S, 0, 0, 1 / lav.S, Math.sin(t * 0.21) * 9 + t * 1.6, Math.sin(t * 0.33) * 3])); } c.fillStyle = lav.ok ? lav.p : '#f76707'; if (w) c.fillRect(X, Y, w, h); };
+  const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; c.lineCap = 'butt'; c.lineJoin = 'round';
+  for (let y = y0; y <= y1; y++) { const row = y * WW; for (let k = 0; k < n; k++) { const i = row + x0 + k, a = lq[i]; if (!a) { dep[k] = 0; continue; } any = true; const typ = lt[i], up = y > 0 && lq[i - WW] && lt[i - WW] === typ, d = up ? Math.max(1, dep[k]) : 0, X = (x0 + k) * TS, Y = y * TS; let e = k;
+      if (up) { while (e + 1 < n && lq[row + x0 + e + 1] && lt[row + x0 + e + 1] === typ && y > 0 && lq[row + x0 + e + 1 - WW] && lt[row + x0 + e + 1 - WW] === typ && Math.max(1, dep[e + 1]) === d) e++; const w = (e - k + 1) * TS, sy = Math.min(248, d * 8); if (typ === 1) DI0.call(c, D.v, 1, sy, 2, 8, X, Y, w, TS); else { fillLava(X, Y, w, TS); DI0.call(c, D.l, 1, sy, 2, 8, X, Y, w, TS); }
+        for (let q = k; q <= e; q++) { dep[q] = Math.min(30, d + 1); const x = x0 + q; if (typ === 1 && (x * 7 + y * 13) % 19 === 0) { const s = Math.sin(t * 0.8 + x * 1.7 + y); if (s > 0.2) { c.globalAlpha = (s - 0.2) * 0.3; el95(c, '#d8f0ff', x * TS + Math.sin(t * 0.4 + y) * 3, Y + 3, 6, 1.1); c.globalAlpha = 1; } } else if (typ !== 1 && (x * 5 + y * 11) % 17 === 0) { const s = Math.sin(t * 1.1 + x * 2.1 + y); if (s > 0) { c.globalAlpha = s * 0.5; el95(c, '#ffe58a', x * TS + 1, Y + 2 + s, 5, 2.2); c.globalAlpha = 1; } } }
+        k = e; continue; }
+      /* overflaten: alle rutene i rekka som en kurve */
+      while (e + 1 < n) { const j = row + x0 + e + 1; if (!lq[j] || lt[j] !== typ || (y > 0 && lq[j - WW] && lt[j - WW] === typ)) break; e++; }
+      const X1 = (x0 + e + 1) * TS, B = Y + TS, amp = typ === 1 ? 0.75 : 0.5, sp = typ === 1 ? 1.9 : 0.7, H = (q) => Math.max(1, lq[row + x0 + clamp(q, k, e)]), top = (u) => { const v = (u - X) / TS + k - 0.5, q = Math.floor(v), f = v - q, h = H(q) * (1 - f) + H(q + 1) * f, w = Math.sin(u * 0.21 + t * sp) * 0.6 + Math.sin(u * 0.083 - t * sp * 0.7 + 1) * 0.6; return B - h + (w * amp + 0.5) * Math.min(1, h / 5); };
+      const P = []; for (let u = X; u < X1; u += 4) P.push(u, top(u)); P.push(X1, top(X1)); const line = () => { c.beginPath(); c.moveTo(P[0], P[1]); for (let q = 2; q < P.length; q += 2) c.lineTo(P[q], P[q + 1]); };
+      line(); c.lineTo(X1, B); c.lineTo(X, B); c.closePath(); if (typ === 1) { c.fillStyle = 'rgba(70,160,240,.50)'; c.fill(); line(); c.strokeStyle = 'rgba(226,246,255,.85)'; c.lineWidth = 0.8; c.stroke(); }
+      else { fillLava(0, 0, 0, 0); c.fill(); line(); c.strokeStyle = 'rgba(255,170,40,.35)'; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = '#ffe58a'; c.lineWidth = 1; c.stroke(); for (let q = k; q <= e; q++) { const x = x0 + q; if ((x * 13 + y) % 7) continue; const f = (t * 0.45 + x * 0.37) % 1.6; if (f < 1) { const R = 0.5 + f * 1.5, yy = top(x * TS + 4); c.globalAlpha = f > 0.85 ? (1 - f) / 0.15 : 0.95; el95(c, '#ffb52e', x * TS + 4 - R, yy - R, R * 2, R * 2); el95(c, '#fff3b0', x * TS + 4 - R * 0.55, yy - R * 0.75, R * 0.8, R * 0.7); c.globalAlpha = 1; } } }
+      if (typ === 1) for (let q = k; q <= e; q++) { const x = x0 + q; if ((x * 5) % 4 === 0) { const s = Math.sin(t * 1.3 + x * 2.3); if (s > 0) { c.globalAlpha = s * 0.7; el95(c, '#ffffff', x * TS + 1 + s * 2, top(x * TS + 4) + 1.4, 4, 0.8); c.globalAlpha = 1; } } }
+      for (let q = k; q <= e; q++) dep[q] = 1; k = e; } }
+  c.imageSmoothingEnabled = sm; }; }
+
+/* ---------- bergarter og malm med fire utgaver hver, så mønsteret ikke gjentar seg ---------- */
+/* fargen hentes fra den gamle teksturen, så hver blokk ser ut som seg selv */
+function avg99(k) { const d = btex(k).cv.getContext('2d').getImageData(0, 0, 8, 8).data, s = [0, 0, 0]; let n = 0; for (let i = 0; i < 256; i += 4) if (d[i + 3] > 128) { n++; for (let q = 0; q < 3; q++) s[q] += d[i + q]; } return s.map((v) => v / Math.max(1, n)); }
+const cs99 = (c, f = 1, a = 1) => `rgba(${c.map((v) => Math.round(clamp(v * f, 0, 255))).join(',')},${a})`;
+const rnd99 = (k) => { const r = srand(hashStr(k) + V68 * 7919 + 13); r(); r(); return r; };
+function rock99(k, st, con = 0.16) { return () => { const A = avg99(k), lo = A.map((v) => v * (1 - con)), hi = A.map((v) => Math.min(255, v * (1 + con) + 6)), s = hashStr(k) % 900, r = rnd99(k); return hdPaint({ px: (set) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { let n = pn16(x, y, 4, s) * 0.55 + pn16(x, y, 8, s + 1) * 0.45; if (st === 'lag') n = n * 0.45 + (Math.sin(y * 1.18 + pn16(x, y, 2, s + 3) * 2.4) * 0.5 + 0.5) * 0.55; set(x, y, mixC(lo, hi, n)); } },
+  draw: (g) => { g.lineCap = 'round'; if (st === 'sprekk') { g.strokeStyle = cs99(A, 0.55, 0.5); g.lineWidth = 0.8; for (let i = 0; i < 2; i++) { let x = r() * 12 + 1, y = r() * 12 + 1; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 2; q++) { x += 2 + r() * 3; y += (r() - 0.4) * 4; g.lineTo(x, y); } g.stroke(); } g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 2; i++) { g.beginPath(); g.ellipse(2 + r() * 12, 2 + r() * 12, 2.4, 1.4, 0, 0, 7); g.fill(); } }
+    else if (st === 'is') { g.strokeStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 3; i++) { const x = r() * 14, y = r() * 10 + 4, l = 2 + r() * 4; g.lineWidth = 0.6 + r() * 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l); g.stroke(); } }
+    else if (st === 'korn') { for (let i = 0; i < 9; i++) { g.fillStyle = r() < 0.5 ? cs99(A, 0.72, 0.6) : cs99(A, 1.35, 0.6); g.beginPath(); g.arc(1 + r() * 14, 1 + r() * 14, 0.4 + r() * 0.55, 0, 7); g.fill(); } }
+    else if (st === 'mose') { for (let i = 0; i < 16; i++) { const x = r() * 16, y = r() * 16, a = r() * 6.3; g.fillStyle = r() < 0.45 ? cs99(A, 0.7, 0.6) : cs99(A, 1.38, 0.65); g.beginPath(); g.ellipse(x, y, 1.5, 0.7, a, 0, 7); g.fill(); } }
+    else if (st === 'glimt') { for (let i = 0; i < 5; i++) { const x = 1.5 + r() * 13, y = 1.5 + r() * 13, c = cs99(A.map((v) => v + 90), 1.1, 0.85); g.fillStyle = c; g.beginPath(); g.arc(x, y, 0.5 + r() * 0.4, 0, 7); g.fill(); } g.strokeStyle = cs99(A, 0.6, 0.4); g.lineWidth = 0.7; g.beginPath(); g.moveTo(r() * 6, r() * 16); g.lineTo(9 + r() * 6, r() * 16); g.stroke(); } } }); }; }
+for (const [st, L] of Object.entries({ lag: 'sandstein rodsand terra_o terra_r terra_g terra_b terra_w hardsand', sprekk: 'morkstein marmor aske dypstein granitt hvitstein basalt dryppblokk', is: 'is pakkis blais', korn: 'perlestein', mose: 'mose', glimt: 'skyggestein obsidian neonjord sculk' })) for (const k of L.split(' ')) if (!HDTEX[k] && TILES.some((t) => t && t.tex === k)) HDTEX[k] = rock99(k, st, st === 'mose' ? 0.12 : 0.15);
+/* malm: stein med klumper (metall, kull) eller slipte edelsteiner */
+const ORE99 = { kobbermalm: ['k', '#e8772e'], jernmalm: ['k', '#d9a583'], gullmalm: ['k', '#ffc928'], kullmalm: ['k', '#33353d'], krystallmalm: ['e', '#4fe3f2'], smaragdmalm: ['e', '#37d67a'], rubinmalm: ['e', '#ff4d5e'], diamantmalm: ['e', '#a9f2ff'] };
+for (const [k, [st, col]] of Object.entries(ORE99)) if (TILES.some((t) => t && t.tex === k)) HDTEX[k] = () => { const c = HDTEX.stein(), g = c.getContext('2d'), r = rnd99(k), C = hx(col), P = [], n = st === 'k' ? 4 : 3; g.lineJoin = 'round';
+  for (let t = 0; t < 40 && P.length < n; t++) { const R = st === 'k' ? 1.7 + r() * 1.3 : 2 + r() * 0.8, x = R + 1 + r() * (14 - 2 * R), y = R + 1 + r() * (14 - 2 * R); if (P.every((p) => Math.hypot(p[0] - x, p[1] - y) > p[2] + R + 0.4)) P.push([x, y, R]); }
+  for (const [x, y, R] of P) { if (st === 'k') { const a0 = r() * 6.3, V = Array.from({ length: 6 }, (_, i) => { const a = a0 + i * 1.047, q = R * (0.78 + r() * 0.4); return [x + Math.cos(a) * q * 1.15, y + Math.sin(a) * q * 0.9]; }), poly = (dx, dy, f) => { g.beginPath(); V.forEach(([u, v], i) => { const X = x + (u - x) * f + dx, Y = y + (v - y) * f + dy; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath(); }; g.fillStyle = 'rgba(20,18,28,.55)'; poly(0.3, 0.6, 1.22); g.fill(); g.fillStyle = cs99(C, 0.8); poly(0, 0, 1); g.fill(); g.fillStyle = cs99(C, k === 'kullmalm' ? 1.9 : 1.12); poly(-0.3, -0.4, 0.68); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.38, R * 0.24, R * 0.16, -0.5, 0, 7); g.fill(); }
+    else { const h = R * 1.15, w = R * 0.85, a = (r() - 0.5) * 0.7; g.save(); g.translate(x, y); g.rotate(a); const T = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach(([u, v], i) => (i ? g.lineTo(u, v) : g.moveTo(u, v))); g.closePath(); g.fill(); }; T([[0, -h - 0.7], [w + 0.7, -h * 0.25], [w * 0.6 + 0.4, h + 0.6], [-w * 0.6 - 0.4, h + 0.6], [-w - 0.7, -h * 0.25]], 'rgba(18,16,30,.6)'); T([[0, -h], [w, -h * 0.25], [w * 0.55, h], [-w * 0.55, h], [-w, -h * 0.25]], cs99(C, 0.86)); T([[0, -h], [-w, -h * 0.25], [-w * 0.55, h], [-0.1, h * 0.9]], cs99(C, 1.15)); T([[0, -h], [w * 0.35, -h * 0.2], [0, h * 0.35], [-w * 0.4, -h * 0.2]], cs99(C.map((v) => v + 70), 1, 0.9)); g.restore(); } }
+  return c; };
+/* =========================================================
+   v90: SE HVORDAN MAN TENKER
+   Etter et galt svar i pluss og minus over 10 vises en tallinje som hopper slik man regner i hodet: først til nærmeste
+   tier, så resten (9 + 8: hopp 1 til 10, så 7 til). Hoppene tegnes ett om gangen. Trykk på tallinja for å se den igjen.
+   Tall opp til 10 beholder blokkene, for der er det best å telle.
+   ========================================================= */
+/* hoppene: liste med [fra, til] */
+function hops100(a, b, plus) { const H = []; let at = a, left = b; const go = (d) => { if (d > 0) { H.push([at, plus ? at + d : at - d]); at += plus ? d : -d; left -= d; } };
+  if (left >= 10 && at % 10) { const t = left - left % 10; go(t); } /* 34 + 25: først 20, så 5 */
+  const f = plus ? (10 - at % 10) % 10 : at % 10; if (f && f < left && left < 10) go(f); if (left >= 10 && left % 10) go(left - left % 10); go(left); return H; }
+function numline100(a, b, plus) { const H = hops100(a, b, plus), s = plus ? a + b : a - b, lo0 = Math.min(a, s), hi0 = Math.max(a, s), pad = Math.max(1, Math.round((hi0 - lo0) * 0.08)); let lo = Math.max(0, lo0 - pad), hi = hi0 + pad; if (hi - lo < 10) hi = lo + 10; const W = 640, Y = 112, X = (v) => 26 + (v - lo) / (hi - lo) * (W - 52), one = hi - lo <= 34; let t = `<line x1="8" y1="${Y}" x2="${W - 8}" y2="${Y}" stroke="#8d82c4" stroke-width="5" stroke-linecap="round"/>`;
+  for (let v = Math.ceil(lo); v <= hi; v++) { const ten = v % 10 === 0; if (!ten && !one && v % 5) continue; t += `<line x1="${X(v)}" y1="${Y - (ten ? 11 : 6)}" x2="${X(v)}" y2="${Y + (ten ? 11 : 6)}" stroke="${ten ? '#ffd43b' : '#8d82c4'}" stroke-width="${ten ? 4 : 2}" stroke-linecap="round"/>`; if (ten && Math.abs(X(v) - X(a)) > 36 && !H.some((h) => Math.abs(X(h[1]) - X(v)) < 36)) t += `<text x="${X(v)}" y="${Y + 34}" class="t">${v}</text>`; }
+  const cols = ['#69db7c', '#4dabf7', '#ffa94d']; H.forEach(([u, v], i) => { const x0 = X(u), x1 = X(v), h = Math.min(74, 26 + Math.abs(x1 - x0) * 0.3), c = cols[i % 3], d = i * 0.75; t += `<path class="h" style="animation-delay:${d}s" pathLength="1" d="M${x0} ${Y - 8} Q${(x0 + x1) / 2} ${Y - 8 - h * 1.5} ${x1} ${Y - 8}" stroke="${c}"/><g class="p" style="animation-delay:${d + 0.45}s"><text x="${(x0 + x1) / 2}" y="${Y - 14 - h * 0.75}" class="n" fill="${c}">${plus ? '+' : '−'}${Math.abs(v - u)}</text></g><g class="p" style="animation-delay:${d + 0.6}s"><circle cx="${x1}" cy="${Y}" r="${v === s ? 10 : 7}" fill="${v === s ? '#ffd43b' : c}" stroke="#1a1238" stroke-width="3"/><text x="${x1}" y="${Y + 36}" class="${v === s ? 's' : 't'}">${v}</text></g>`; });
+  return `<svg class="tl100" viewBox="0 12 ${W} 142" role="img" aria-label="Tallinje: ${a} ${plus ? 'pluss' : 'minus'} ${b} er ${s}"><circle cx="${X(a)}" cy="${Y}" r="8" fill="#fffdf5" stroke="#1a1238" stroke-width="3"/><text x="${X(a)}" y="${Y + 36}" class="a">${a}</text>${t}</svg>`; }
+{ const wrap = (k, plus) => { const f = GEN[k]; GEN[k] = function (L) { const q = f(L); try { const m = String(q.sig).match(plus ? /^p(\d+)\+(\d+)$/ : /^m(\d+)-(\d+)$/); if (m) { let a = +m[1], b = +m[2]; if (plus && b > a) [a, b] = [b, a]; if (plus ? a + b > 10 : a > 10) { q.exVis = numline100(a, b, plus); const H = hops100(a, b, plus); if (H.length > 1 && (a > 20 || b > 9)) q.ex = `Start på ${a}, og hopp ${plus ? 'fram' : 'tilbake'}. ` + H.map(([u, v], i) => `${u} ${plus ? '+' : '−'} ${Math.abs(v - u)} = ${i === H.length - 1 ? `<b>${v}</b>` : v}`).join('. ') + '.'; } } } catch (e) {} return q; }; }; wrap('pluss', true); wrap('minus', false); }
+document.addEventListener('click', (e) => { const s = e.target && e.target.closest && e.target.closest('svg.tl100'); if (s) s.replaceWith(s.cloneNode(true)); });
+/* =========================================================
+   v90: NESTE MÅL I MIN VERDEN
+   En sandkasse uten mål er vanskelig for barn. Under livene står det nå ett mål om gangen («Hogg 3 trær 1/3»), med mynter
+   når det er nådd. Trykk på det for å se hele lista. Målene måles med tellerne som alt finnes i st.stats. Mål som er nådd
+   fra før, hukes av stille første gang (st.goal = antall mål som er ferdige i rekka, st.goalB = det som telles bare her).
+   ========================================================= */
+const S101 = (k) => (st.stats && st.stats[k]) || 0, B101 = (k) => (st.goalB && st.goalB[k]) || 0;
+const GOALS101 = [
+  ['⛏️', 'Grav ut 15 blokker', () => S101('dug'), 15, 40, 'Velg hakka og trykk på bakken.'], ['🧱', 'Sett ut 10 blokker', () => S101('placed'), 10, 40, 'Velg en blokk i linja øverst, og trykk der den skal stå.'], ['🌳', 'Hogg 3 trær', () => B101('tre'), 3, 50, 'Trykk nederst på stammen med hakka.'],
+  ['🎁', 'Åpne en skattekiste', () => S101('wchests'), 1, 60, 'Følg den gule pila til kisten.'], ['⚔️', 'Slå 3 monstre', () => S101('wmobs'), 3, 60, 'Trykk på sverdknappen. Det kommer flest om natta.'], ['🎣', 'Fang en fisk', () => S101('fish'), 1, 60, 'Velg fiskestanga i Sekken, og trykk på vann.'],
+  ['🚗', 'Kjør 100 meter med bilen', () => Math.floor(S101('drive')), 100, 60, 'Velg bilen i Sekken og sett den på bakken.'], ['🐑', 'Tem et dyr', () => S101('tamed'), 1, 80, 'Gi dyret mat tre ganger.'], ['🏠', 'Sett ut 60 blokker', () => S101('placed'), 60, 80, 'Bygg et hus med vegger, tak, bakvegg og dør.'],
+  ['🕳️', 'Kom deg 40 meter under bakken', () => B101('dyp'), 40, 80, 'Grav nedover. Ta med fakler!'], ['🎁', 'Åpne 5 skattekister', () => S101('wchests'), 5, 100, 'Pila viser alltid den nærmeste.'], ['🗺️', 'Besøk 3 forskjellige land', () => (st.goalB && st.goalB.land ? st.goalB.land.length : 0), 3, 100, 'Gå langt mot øst eller vest, eller bruk en portal.'],
+  ['🍲', 'Lag mat i kokeboka', () => S101('cooked'), 1, 80, 'Åpne ☰ og velg Kokebok. Du trenger gulrot eller fisk.'], ['⚔️', 'Slå 25 monstre', () => S101('wmobs'), 25, 120, 'Bedre våpen får du i butikken.'], ['👑', 'Slå en verdensboss', () => S101('wbosses'), 1, 200, 'Trykk på et totem på grensen mellom to land.'],
+  ['🎣', 'Fang 5 fisker', () => S101('fish'), 5, 100, 'Forskjellige land har forskjellige fisker.'], ['⛏️', 'Grav ut 300 blokker', () => S101('dug'), 300, 120, 'Se etter malm i ulike farger.'], ['🕳️', 'Kom deg 120 meter under bakken', () => B101('dyp'), 120, 150, 'Ta med livsdrikk.'], ['🧱', 'Sett ut 300 blokker', () => S101('placed'), 300, 150, 'Bygg en borg!'],
+  ['⚙️', 'Sett ut en maskin', () => S101('machines'), 1, 120, 'Åpne ☰ og velg Maskiner.'], ['🗺️', 'Besøk 7 forskjellige land', () => (st.goalB && st.goalB.land ? st.goalB.land.length : 0), 7, 200, 'Kartet viser hva du ikke har sett.'], ['🎁', 'Åpne 20 skattekister', () => S101('wchests'), 20, 250, 'De beste ligger dypt.'], ['👑', 'Slå 4 verdensbosser', () => S101('wbosses'), 4, 300, 'Hver boss har sin egen svakhet.'], ['⛏️', 'Grav ut 1500 blokker', () => S101('dug'), 1500, 300, 'Du er en ekte gruvearbeider.'], ['🧱', 'Sett ut 1500 blokker', () => S101('placed'), 1500, 300, 'Hva med et slott?'], ['👑', 'Slå 10 verdensbosser', () => S101('wbosses'), 10, 600, 'Bare de tøffeste klarer dette!'] ];
+const done101 = (i) => { try { return GOALS101[i][2]() >= GOALS101[i][3]; } catch (e) { return false; } };
+function init101() { st.goalB = st.goalB || {}; if (st.goal == null) { let n = 0; st.goal = {}; GOALS101.forEach((g, i) => { if (done101(i)) st.goal[i] = 1; }); save(); } }
+const next101 = () => GOALS101.findIndex((g, i) => !st.goal[i]);
+function tick101() { if (!WS || !WD || WD.visit || !$('.wstage')) return; init101(); const p = WD.pl, tx = clamp(Math.floor(heroMid(p) / TS), 0, WW - 1), dp = Math.floor((p.y + p.h) / TS - (WD.surf[tx] || 96)), B = st.goalB; if (dp > (B.dyp || 0)) B.dyp = dp; const bi = biomeAt(tx); if (bi && Math.abs(dp) < 30) { B.land = B.land || []; if (!B.land.includes(bi)) B.land.push(bi); }
+  let i = next101(), el = $('#wgoal'); if (i < 0) { if (el) el.remove(); return; }
+  if (done101(i) && !WS.g101) { WS.g101 = 1; const G = GOALS101[i]; st.goal[i] = 1; save(); if (el) { el.classList.add('klar'); el.innerHTML = `<i>✅</i><span>${G[1]}</span><b>+${G[4]}</b>`; } SFX.star(); const r = el ? el.getBoundingClientRect() : { left: 100, top: 200, width: 0 }; giveCoins(G[4], [r.left + r.width / 2, r.top + 10]); setTimeout(() => { if (WS) WS.g101 = 0; }, 2600); return; } if (WS.g101) return;
+  const G = GOALS101[i], v = Math.min(G[3], Math.max(0, G[2]())); if (!el) { el = document.createElement('button'); el.id = 'wgoal'; el.className = 'wgoal'; el.setAttribute('aria-label', 'Neste mål. Trykk for å se alle målene.'); el.onclick = (e) => { e.stopPropagation(); goals101(); }; el.onpointerdown = (e) => e.stopPropagation(); $('.wstage').appendChild(el); }
+  const key = i + ':' + v; if (el.dataset.k !== key) { const inc = el.dataset.k && el.dataset.k.split(':')[0] === String(i); el.dataset.k = key; el.classList.remove('klar'); el.innerHTML = `<i>${G[0]}</i><span>${G[1]}</span><b>${G[3] > 1 ? v + '/' + G[3] : ''}</b><u style="width:${v / G[3] * 100}%"></u>`; if (inc) { el.classList.remove('hopp'); void el.offsetWidth; el.classList.add('hopp'); } else { el.classList.remove('ny'); void el.offsetWidth; el.classList.add('ny'); } }
+  const cp = $('#wcomp'), hp = $('#whp'), S = $('.wstage').getBoundingClientRect(); let y = 0; for (const q of [cp, hp, $('.fuel')]) if (q && q.offsetParent !== null) { const r = q.getBoundingClientRect(); if (r.height && r.left - S.left < 60) y = Math.max(y, r.bottom - S.top); } if (y) el.style.top = Math.round(y + 7) + 'px'; }
+function goals101() { init101(); const now = next101(), n = Object.keys(st.goal).length; const mm = modal(`<h2>Mål i Min verden</h2><p>${n} av ${GOALS101.length} er nådd.</p><div class="mal101">${GOALS101.map((g, i) => { const d = st.goal[i], v = Math.min(g[3], Math.max(0, g[2]())); return `<div class="${d ? 'd' : i === now ? 'n' : ''}"><i>${d ? '✅' : g[0]}</i><span><b>${g[1]}</b>${i === now ? `<small>${g[5]}</small>` : ''}</span><em>${d ? '' : `${v}/${g[3]}`}</em><strong>${d ? '' : '+' + g[4]}</strong></div>`; }).join('')}</div><button class="btn green" id="m101">Lukk</button>`); $('#m101', mm.el).onclick = () => mm.close(); const c = $('.mal101 .n', mm.el); if (c) { const L = $('.mal101', mm.el); L.scrollTop = Math.max(0, c.offsetTop - L.offsetTop - 60); } }
+{ const _ft101 = wFellTree; wFellTree = function (x, y) { const i = y * WW + x, a = WD.fg[i], r = _ft101(x, y); if (a && !WD.fg[i] && !WD.visit) { st.goalB = st.goalB || {}; st.goalB.tre = (st.goalB.tre || 0) + 1; } return r; }; }
+{ const _ss101 = setScreen; setScreen = function (name, html) { const r = _ss101(name, html); if (name === 'base') TIMERS.push(setInterval(() => { try { tick101(); } catch (e) { console.error(e); } }, 600)); return r; }; }
+/* =========================================================
+   v90: LESING – TRYKK PÅ ET ORD FOR Å HØRE DET
+   Teksten vises med tydelige bokstaver uten seriffer og god luft mellom ordene. Et ord barnet står fast på, kan trykkes på:
+   da leses bare det ordet opp, og ordet lyser. Virker både i «Les og svar» og «Les høyt».
+   ========================================================= */
+function words102(el) { if (!el) return; if (!el.querySelector('span')) { const t = el.textContent; el.innerHTML = t.split(/(\s+)/).map((w) => (/^\s*$/.test(w) ? w : `<span>${esc(w)}</span>`)).join(''); }
+  el.classList.add('ord102'); el.addEventListener('click', (e) => { const s = e.target.closest('span'); if (!s || !el.contains(s)) return; const w = s.textContent.replace(/[^\p{L}\p{N}'-]/gu, ''); if (!w) return; $$('.hor', el).forEach((q) => q.classList.remove('hor')); s.classList.add('hor'); clearTimeout(el.t102); el.t102 = setTimeout(() => s.classList.remove('hor'), 1600); try { say(w); } catch (err) {} }); }
+{ const _rt102 = readText; readText = function () { const r = _rt102(); const T = $('#lese .rtext'); if (T) { words102(T); T.insertAdjacentHTML('afterend', '<p class="rhint tips102">Trykk på et ord hvis du vil høre det.</p>'); } return r; }; }
+{ const _ra102 = readAloud; readAloud = function () { const r = _ra102(); words102($('#rsent')); return r; }; }
 
 /* =========================================================
    OVERFØR FREMGANG (overføringskode)
