@@ -1,5 +1,5 @@
 <!doctype html><html lang="nb"><head>
-<script>window.BN_WEBV=92;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
+<script>window.BN_WEBV=93;</script><script>/* Blokk-Ninja-appen: Android WebView har ikke nettleserens talesyntese.
    Denne lille broen lager window.speechSynthesis og SpeechSynthesisUtterance
    oppå appens Java-bro (AndroidTTS), så spillets «les høyt» virker som i Chrome. */
 (function () {
@@ -1636,6 +1636,18 @@ h1.ttl { font-size: clamp(26px, 3.4vw, 40px); letter-spacing: .2px; text-shadow:
 .modal .showcase::before { content: ""; position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px; z-index: 0; border-radius: 50%; background: repeating-conic-gradient(var(--rc, #ffd43b) 0 11deg, transparent 11deg 30deg); opacity: .32; -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 66%); mask-image: radial-gradient(circle, #000 15%, transparent 66%); animation: spin 18s linear infinite; pointer-events: none; }
 .modal:has(.showcase) { overflow: hidden; } .modal:has(.showcase) > * { position: relative; z-index: 1; } .modal:has(.showcase) > .showcase { z-index: 0; }
 @keyframes g96 { from { transform: translateY(60px) scale(.2) rotate(-20deg); opacity: 0; } }
+/* v93: hjemskjermen: dagens time og oppdrag side om side, så spillene synes uten å rulle */
+@media (min-width: 960px) and (orientation: landscape) {
+  .hub.wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; align-items: stretch; align-content: start; } .hub.wrap > * { grid-column: 1 / -1; margin-top: 0; margin-bottom: 0; } .hub.wrap > .daybox { grid-column: 1; } .hub.wrap > .quests { grid-column: 2; }
+  .hub .hubstage { aspect-ratio: auto; height: clamp(150px, 25vh, 220px); min-height: 0; } .hub .xmasban { padding-top: 8px; padding-bottom: 8px; min-height: 0; }
+  .hub .daybox { padding: 10px 14px; } .hub .dayrows { grid-template-columns: 1fr 1fr; gap: 6px 8px; } .hub .dayrow { padding: 6px 10px; grid-template-columns: 62px 1fr auto; } .hub .dayrew { margin-top: 6px; font-size: 13px; } .hub .dayrew img { width: 24px; height: 24px; } .hub .dayhead { margin-bottom: 6px; }
+  .hub .quests { grid-template-columns: 1fr; gap: 5px; padding: 10px 14px; border-radius: 16px; align-content: start; } .hub .quests .qrow { padding: 5px 10px; min-height: 0; } .hub .quests .qh { margin-bottom: 1px; }
+  .hub .secbar { margin-top: 6px !important; } .hub .secbar + .menu { margin-top: -4px; }
+}
+@media (min-width: 960px) and (orientation: landscape) {
+  .hub .quests .qrow .qt { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; row-gap: 3px; } .hub .quests .qrow .qt > * { margin: 0; } .hub .quests .qrow .qt > b { grid-column: 1; grid-row: 1; } .hub .quests .qrow .qt > small, .hub .quests .qrow .qt > span { grid-column: 2; grid-row: 1; } .hub .quests .qrow .qt > div, .hub .quests .qrow .qt > .qbar, .hub .quests .qrow .qt > i { grid-column: 1 / -1; grid-row: 2; height: 6px; }
+  .hub .daybox { display: flex; flex-direction: column; } .hub .dayrows { flex: 1; } .hub .hubstage .logo { font-size: clamp(30px, 4.2vw, 50px); top: 5%; }
+}
 .ov { z-index: 2; }
 </style>
 <div id="app">
@@ -7737,7 +7749,7 @@ function bagOpen() {
     const list = S.map((s, i) => [s, i]).filter(([s]) => slotGroup(s) === tab);
     $('#bagg', mm.el).innerHTML = list.length ? list.map(([s, i]) => `<button class="bagit ${i === WS.sel ? 'on' : ''}" data-i="${i}">${img(s.key, '', 4, s.n)}<span>${esc(s.n)}</span></button>`).join('')
       : `<p class="muted">Ingenting her ennå. Kjøp mer i butikken!</p><button class="btn green" id="bagshop">Til butikken</button>`;
-    $$('.bagit', mm.el).forEach((b) => (b.onclick = () => { const i = +b.dataset.i; qbBump(S[i]); WS.sel = i; mm.close(); renderHotbar(); wSelect(i); }));
+    $$('.bagit', mm.el).forEach((b) => (b.onclick = () => { if (!WS) { mm.close(); return; } const i = +b.dataset.i; qbBump(S[i]); WS.sel = i; mm.close(); renderHotbar(); wSelect(i); }));
     const bs = $('#bagshop', mm.el); if (bs) bs.onclick = () => { mm.close(); go('shop', tab === 'tool' ? 'utstyr' : tab); };
   };
   $$('.bagtab', mm.el).forEach((b) => (b.onclick = () => { tab = b.dataset.t; SFX.click(); draw(); }));
@@ -14264,8 +14276,11 @@ drawObj = softly95(drawObj);
 function hops100(a, b, plus) { const H = []; let at = a, left = b; const go = (d) => { if (d > 0) { H.push([at, plus ? at + d : at - d]); at += plus ? d : -d; left -= d; } };
   if (left >= 10 && at % 10) { const t = left - left % 10; go(t); } /* 34 + 25: først 20, så 5 */
   const f = plus ? (10 - at % 10) % 10 : at % 10; if (f && f < left && left < 10) go(f); if (left >= 10 && left % 10) go(left - left % 10); go(left); return H; }
-function numline100(a, b, plus) { const H = hops100(a, b, plus), s = plus ? a + b : a - b, lo0 = Math.min(a, s), hi0 = Math.max(a, s), pad = Math.max(1, Math.round((hi0 - lo0) * 0.08)); let lo = Math.max(0, lo0 - pad), hi = hi0 + pad; if (hi - lo < 10) hi = lo + 10; const W = 640, Y = 112, X = (v) => 26 + (v - lo) / (hi - lo) * (W - 52), one = hi - lo <= 34; let t = `<line x1="8" y1="${Y}" x2="${W - 8}" y2="${Y}" stroke="#8d82c4" stroke-width="5" stroke-linecap="round"/>`;
-  for (let v = Math.ceil(lo); v <= hi; v++) { const ten = v % 10 === 0; if (!ten && !one && v % 5) continue; t += `<line x1="${X(v)}" y1="${Y - (ten ? 11 : 6)}" x2="${X(v)}" y2="${Y + (ten ? 11 : 6)}" stroke="${ten ? '#ffd43b' : '#8d82c4'}" stroke-width="${ten ? 4 : 2}" stroke-linecap="round"/>`; if (ten && Math.abs(X(v) - X(a)) > 36 && !H.some((h) => Math.abs(X(h[1]) - X(v)) < 36)) t += `<text x="${X(v)}" y="${Y + 34}" class="t">${v}</text>`; }
+function numline100(a, b, plus) { const H = hops100(a, b, plus), s = plus ? a + b : a - b, lo0 = Math.min(a, s), hi0 = Math.max(a, s), pad = Math.max(1, Math.round((hi0 - lo0) * 0.08)); let lo = Math.max(0, lo0 - pad), hi = hi0 + pad; if (hi - lo < 10) hi = lo + 10; const W = 640, Y = 112; let X = (v) => 26 + (v - lo) / (hi - lo) * (W - 52), one = hi - lo <= 34;
+  /* v93: er et hopp for smalt til at tallene får plass, tegnes en «tom tallinje»: hoppene får bredde etter størrelse, men aldri for smale */
+  const tom = H.some(([u, v]) => Math.abs(X(v) - X(u)) < 46); if (tom) { const wi = H.map(([u, v]) => 1 + Math.sqrt(Math.abs(v - u))), sum = wi.reduce((q, r) => q + r, 0), pos = new Map(); let x = plus ? 60 : W - 60; pos.set(a, x); H.forEach(([, v], i) => { x += (plus ? 1 : -1) * wi[i] / sum * (W - 120); pos.set(v, x); }); X = (v) => pos.get(v); }
+  let t = `<line x1="8" y1="${Y}" x2="${W - 8}" y2="${Y}" stroke="#8d82c4" stroke-width="5" stroke-linecap="round"/>`;
+  if (!tom) for (let v = Math.ceil(lo); v <= hi; v++) { const ten = v % 10 === 0; if (!ten && !one && v % 5) continue; t += `<line x1="${X(v)}" y1="${Y - (ten ? 11 : 6)}" x2="${X(v)}" y2="${Y + (ten ? 11 : 6)}" stroke="${ten ? '#ffd43b' : '#8d82c4'}" stroke-width="${ten ? 4 : 2}" stroke-linecap="round"/>`; if (ten && Math.abs(X(v) - X(a)) > 36 && !H.some((h) => Math.abs(X(h[1]) - X(v)) < 36)) t += `<text x="${X(v)}" y="${Y + 34}" class="t">${v}</text>`; }
   const cols = ['#69db7c', '#4dabf7', '#ffa94d']; H.forEach(([u, v], i) => { const x0 = X(u), x1 = X(v), h = Math.min(74, 26 + Math.abs(x1 - x0) * 0.3), c = cols[i % 3], d = i * 0.75; t += `<path class="h" style="animation-delay:${d}s" pathLength="1" d="M${x0} ${Y - 8} Q${(x0 + x1) / 2} ${Y - 8 - h * 1.5} ${x1} ${Y - 8}" stroke="${c}"/><g class="p" style="animation-delay:${d + 0.45}s"><text x="${(x0 + x1) / 2}" y="${Y - 14 - h * 0.75}" class="n" fill="${c}">${plus ? '+' : '−'}${Math.abs(v - u)}</text></g><g class="p" style="animation-delay:${d + 0.6}s"><circle cx="${x1}" cy="${Y}" r="${v === s ? 10 : 7}" fill="${v === s ? '#ffd43b' : c}" stroke="#1a1238" stroke-width="3"/><text x="${x1}" y="${Y + 36}" class="${v === s ? 's' : 't'}">${v}</text></g>`; });
   return `<svg class="tl100" viewBox="0 12 ${W} 142" role="img" aria-label="Tallinje: ${a} ${plus ? 'pluss' : 'minus'} ${b} er ${s}"><circle cx="${X(a)}" cy="${Y}" r="8" fill="#fffdf5" stroke="#1a1238" stroke-width="3"/><text x="${X(a)}" y="${Y + 36}" class="a">${a}</text>${t}</svg>`; }
 { const wrap = (k, plus) => { const f = GEN[k]; GEN[k] = function (L) { const q = f(L); try { const m = String(q.sig).match(plus ? /^p(\d+)\+(\d+)$/ : /^m(\d+)-(\d+)$/); if (m) { let a = +m[1], b = +m[2]; if (plus && b > a) [a, b] = [b, a]; if (plus ? a + b > 10 : a > 10) { q.exVis = numline100(a, b, plus); const H = hops100(a, b, plus); if (H.length > 1 && (a > 20 || b > 9)) q.ex = `Start på ${a}, og hopp ${plus ? 'fram' : 'tilbake'}. ` + H.map(([u, v], i) => `${u} ${plus ? '+' : '−'} ${Math.abs(v - u)} = ${i === H.length - 1 ? `<b>${v}</b>` : v}`).join('. ') + '.'; } } } catch (e) {} return q; }; }; wrap('pluss', true); wrap('minus', false); }

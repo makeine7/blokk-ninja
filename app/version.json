@@ -1,12 +1,12 @@
 {
- "web": 92,
+ "web": 93,
  "html": "game.html",
- "size": 5434036,
- "sha256": "5c3973d78f6e0bbb17584b8825e0f1ba6a14a74c0b7b6dc77a7deec7cadbfca8",
- "notes": "Raskere Min verden, ny sol og skyer, flammer på fakler, sjefer med krone",
+ "size": 5436480,
+ "sha256": "1e0ea764b3295ec5a69fe36e868c739e099de2ce57678e7580d1e63c23d22915",
+ "notes": "Ryddigere hjemskjerm, bedre tallinje, feilretting",
  "apk": {
   "v": 50,
   "url": "https://raw.githubusercontent.com/makeine7/blokk-ninja/main/app/Blokk-Ninja.apk",
-  "size": 3277709
+  "size": 3278506
  }
 }
