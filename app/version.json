@@ -1,12 +1,12 @@
 {
- "web": 93,
+ "web": 94,
  "html": "game.html",
- "size": 5436480,
- "sha256": "1e0ea764b3295ec5a69fe36e868c739e099de2ce57678e7580d1e63c23d22915",
- "notes": "Ryddigere hjemskjerm, bedre tallinje, feilretting",
+ "size": 5503846,
+ "sha256": "c38785ba8402c67fbc3690e372ea58a54af2ea97f681b3ea1386e3fcda8f1b42",
+ "notes": "Vibrant-lys: solstråler, gylden kveld, måneskinn, speiling i vann, svaiende gress og farget huletåke",
  "apk": {
   "v": 50,
   "url": "https://raw.githubusercontent.com/makeine7/blokk-ninja/main/app/Blokk-Ninja.apk",
-  "size": 3278506
+  "size": 3319345
  }
 }
